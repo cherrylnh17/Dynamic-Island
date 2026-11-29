@@ -110,7 +110,7 @@ Setiap push menjalankan `.github/workflows/build.yml`: uji logika, publish satu 
 
 ### Linux / macOS (cross-build)
 
-Proyek bisa di-build di Linux (`EnableWindowsTargeting`). `tools/package-portable.sh` menyusun versi portable: `DynamicIsland.exe` di atas, runtime .NET 10 di subfolder `runtime\` (tidak perlu install .NET).
+Proyek bisa di-build di Linux (`EnableWindowsTargeting`). `tools/package-portable.sh` menghasilkan satu file `DynamicIsland.exe` self-contained (tidak perlu install .NET), sama seperti `build.ps1` di Windows.
 
 ### Uji
 
