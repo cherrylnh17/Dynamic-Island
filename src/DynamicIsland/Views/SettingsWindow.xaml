@@ -1,0 +1,666 @@
+<Window x:Class="DynamicIsland.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:DynamicIsland.Views"
+        Title="Pengaturan Dynamic Island"
+        Width="860" Height="660" MinWidth="720" MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" FontSize="13"
+        Background="#FFF6F6F8">
+
+    <Window.Resources>
+        <Style x:Key="H1" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF6B6B70" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,2,0,8" />
+        </Style>
+        <Style x:Key="Section" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+            <Setter Property="BorderBrush" Value="#FFE4E4E8" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Margin" Value="0,4,16,4" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="MinHeight" Value="28" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="4,3" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+        </Style>
+        <Style x:Key="Swatch" TargetType="Button">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="#33000000" BorderThickness="1" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="DataGrid">
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="CanUserAddRows" Value="False" />
+            <Setter Property="CanUserDeleteRows" Value="False" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HorizontalGridLinesBrush" Value="#FFEDEDF0" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#FFE4E4E8" />
+            <Setter Property="RowHeight" Value="28" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="MinHeight" Value="90" />
+            <Setter Property="MaxHeight" Value="220" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <v:HexToBrushConverter x:Key="HexBrushS" />
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TabControl x:Name="Tabs" TabStripPlacement="Left" Margin="10,10,10,0" Padding="14,6" BorderThickness="0" Background="Transparent">
+            <TabControl.Resources>
+                <Style TargetType="TabItem">
+                    <Setter Property="Padding" Value="14,8" />
+                    <Setter Property="MinWidth" Value="150" />
+                    <Setter Property="FontSize" Value="13" />
+                </Style>
+            </TabControl.Resources>
+
+            <!-- ============================================================ UMUM -->
+            <TabItem Header="Umum" Tag="general">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,4,8,8">
+                        <TextBlock Text="Umum" Style="{StaticResource H1}" />
+                        <TextBlock Text="Perilaku dasar pulau." Style="{StaticResource Hint}" />
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <CheckBox Content="Jalankan otomatis saat Windows menyala" IsChecked="{Binding S.StartWithWindows}" />
+                                <CheckBox Content="Buka panel saat kursor diarahkan ke pulau (jika mati: klik untuk membuka)" IsChecked="{Binding S.ExpandOnHover}" />
+                                <StackPanel Orientation="Horizontal" Margin="22,2,0,6">
+                                    <TextBlock Text="Jeda sebelum terbuka" Style="{StaticResource Label}" />
+                                    <Slider x:Name="HoverSlider" Width="180" Minimum="0" Maximum="1500" TickFrequency="50" IsSnapToTickEnabled="True" Value="{Binding S.HoverDelayMs}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Value, ElementName=HoverSlider, StringFormat={}{0:0} ms}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <CheckBox Content="Putar suara untuk peringatan darurat, timer, dan pengingat" IsChecked="{Binding S.PlaySounds}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Text="Layar penuh &amp; jangan ganggu" Style="{StaticResource SectionTitle}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Saat aplikasi layar penuh" Style="{StaticResource Label}" />
+                                    <ComboBox Grid.Column="1" Width="300" HorizontalAlignment="Left" ItemsSource="{Binding FullscreenOptions}"
+                                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding S.Fullscreen}" />
+                                    <TextBlock Grid.Row="1" Text="Mode jangan ganggu" Style="{StaticResource Label}" Margin="0,8,12,0" />
+                                    <ComboBox Grid.Row="1" Grid.Column="1" Width="300" HorizontalAlignment="Left" Margin="0,8,0,0" ItemsSource="{Binding DndOptions}"
+                                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding S.DoNotDisturb}" />
+                                </Grid>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0"
+                                           Text="Layar penuh mencakup presentasi PowerPoint, video YouTube mode layar penuh, dan game. Mode jangan ganggu juga bisa diubah cepat dari ikon tray." />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Text="Tampilan saat diam" Style="{StaticResource SectionTitle}" />
+                                <CheckBox Content="Jam format 24 jam" IsChecked="{Binding S.Clock24h}" />
+                                <CheckBox Content="Tampilkan tanggal" IsChecked="{Binding S.IdleShowDate}" />
+                                <CheckBox Content="Tampilkan persentase baterai (laptop)" IsChecked="{Binding S.IdleShowBattery}" />
+                                <CheckBox Content="Tampilkan kecepatan unduh" IsChecked="{Binding S.IdleShowNetSpeed}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <TextBlock Text="Durasi notifikasi sesaat" Style="{StaticResource Label}" />
+                                    <Slider x:Name="TransientSlider" Width="180" Minimum="1" Maximum="10" TickFrequency="0.5" IsSnapToTickEnabled="True" Value="{Binding S.TransientSeconds}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Value, ElementName=TransientSlider, StringFormat={}{0:0.0} detik}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============================================================ TAMPILAN -->
+            <TabItem Header="Tampilan" Tag="appearance">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,4,8,8">
+                        <TextBlock Text="Tampilan" Style="{StaticResource H1}" />
+                        <TextBlock Text="Posisi, ukuran, dan warna pulau. Klik &quot;Terapkan&quot; untuk melihat hasilnya langsung." Style="{StaticResource Hint}" />
+
+                        <Border Style="{StaticResource Section}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="170" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Gaya" Style="{StaticResource Label}" />
+                                <ComboBox Grid.Column="1" Width="300" HorizontalAlignment="Left" ItemsSource="{Binding StyleOptions}"
+                                          DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding S.Style}" />
+
+                                <TextBlock Grid.Row="1" Text="Monitor" Style="{StaticResource Label}" Margin="0,10,12,0" />
+                                <ComboBox Grid.Row="1" Grid.Column="1" Width="300" HorizontalAlignment="Left" Margin="0,10,0,0" ItemsSource="{Binding Monitors}"
+                                          DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding S.MonitorIndex}" />
+
+                                <TextBlock Grid.Row="2" Text="Ukuran" Style="{StaticResource Label}" Margin="0,10,12,0" />
+                                <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Slider x:Name="ScaleSlider" Width="260" Minimum="0.8" Maximum="1.5" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding S.Scale}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Value, ElementName=ScaleSlider, StringFormat={}{0:0.00}×}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+
+                                <TextBlock Grid.Row="3" Text="Jarak dari atas" Style="{StaticResource Label}" Margin="0,10,12,0" />
+                                <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Slider x:Name="TopSlider" Width="260" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding S.TopMargin}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Value, ElementName=TopSlider, StringFormat={}{0:0} px}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+
+                                <TextBlock Grid.Row="4" Text="Geser horizontal" Style="{StaticResource Label}" Margin="0,10,12,0" />
+                                <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Slider x:Name="OffsetSlider" Width="260" Minimum="-800" Maximum="800" TickFrequency="10" IsSnapToTickEnabled="True" Value="{Binding S.HorizontalOffset}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Value, ElementName=OffsetSlider, StringFormat={}{0:0} px}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="170" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Warna latar" Style="{StaticResource Label}" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <TextBox x:Name="BgColorBox" Width="90" Text="{Binding S.BackgroundColor, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Border Width="26" Height="26" CornerRadius="6" Margin="8,0,14,0" BorderBrush="#33000000" BorderThickness="1"
+                                            Background="{Binding Text, ElementName=BgColorBox, Converter={StaticResource HexBrushS}}" />
+                                    <ItemsControl ItemsSource="{Binding BackgroundPresets}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource Swatch}" Background="{Binding Converter={StaticResource HexBrushS}}" Tag="{Binding}" ToolTip="{Binding}" Click="BgSwatch_Click" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <TextBlock Grid.Row="1" Text="Transparansi latar" Style="{StaticResource Label}" Margin="0,10,12,0" />
+                                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Slider x:Name="OpacitySlider" Width="260" Minimum="0.5" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding S.BackgroundOpacity}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Value, ElementName=OpacitySlider, StringFormat={}{0:P0}}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+
+                                <TextBlock Grid.Row="2" Text="Warna aksen" Style="{StaticResource Label}" Margin="0,10,12,0" />
+                                <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,10,0,0">
+                                    <TextBox x:Name="AccentColorBox" Width="90" Text="{Binding S.AccentColor, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Border Width="26" Height="26" CornerRadius="6" Margin="8,0,14,0" BorderBrush="#33000000" BorderThickness="1"
+                                            Background="{Binding Text, ElementName=AccentColorBox, Converter={StaticResource HexBrushS}}" />
+                                    <ItemsControl ItemsSource="{Binding AccentPresets}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource Swatch}" Background="{Binding Converter={StaticResource HexBrushS}}" Tag="{Binding}" ToolTip="{Binding}" Click="AccentSwatch_Click" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============================================================ FITUR -->
+            <TabItem Header="Fitur" Tag="features">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,4,8,8">
+                        <TextBlock Text="Fitur" Style="{StaticResource H1}" />
+                        <TextBlock Text="Nyalakan atau matikan setiap fitur. Fitur yang dimatikan tidak berjalan sama sekali (hemat CPU)." Style="{StaticResource Hint}" />
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Text="Dasar" Style="{StaticResource SectionTitle}" />
+                                <WrapPanel>
+                                    <CheckBox Content="Baterai &amp; charger" IsChecked="{Binding S.Features.Battery}" />
+                                    <CheckBox Content="Volume &amp; perangkat audio" IsChecked="{Binding S.Features.Volume}" />
+                                    <CheckBox Content="Kecerahan layar" IsChecked="{Binding S.Features.Brightness}" />
+                                    <CheckBox Content="Bluetooth" IsChecked="{Binding S.Features.Bluetooth}" />
+                                    <CheckBox Content="Wi-Fi / LAN / internet" IsChecked="{Binding S.Features.Wifi}" />
+                                    <CheckBox Content="USB &amp; flashdisk" IsChecked="{Binding S.Features.Usb}" />
+                                    <CheckBox Content="Caps Lock / Num Lock" IsChecked="{Binding S.Features.LockKeys}" />
+                                </WrapPanel>
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Baterai lemah (%)" Style="{StaticResource Label}" />
+                                    <TextBox Grid.Column="1" Width="50" Text="{Binding S.BatteryLowPercent}" Margin="0,0,20,0" />
+                                    <TextBlock Grid.Column="2" Text="Baterai kritis / darurat (%)" Style="{StaticResource Label}" />
+                                    <TextBox Grid.Column="3" Width="50" Text="{Binding S.BatteryCriticalPercent}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Text="Media" Style="{StaticResource SectionTitle}" />
+                                <WrapPanel>
+                                    <CheckBox Content="Judul, sampul, kontrol putar" IsChecked="{Binding S.Features.Media}" />
+                                    <CheckBox Content="Visualizer audio" IsChecked="{Binding S.Features.Visualizer}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Text="Produktivitas" Style="{StaticResource SectionTitle}" />
+                                <WrapPanel>
+                                    <CheckBox Content="Timer, stopwatch, Pomodoro" IsChecked="{Binding S.Features.Timer}" />
+                                    <CheckBox Content="Pengingat &amp; agenda" IsChecked="{Binding S.Features.Reminders}" />
+                                    <CheckBox Content="Riwayat clipboard" IsChecked="{Binding S.Features.Clipboard}" />
+                                    <CheckBox Content="File tray (drag &amp; drop)" IsChecked="{Binding S.Features.FileTray}" />
+                                    <CheckBox Content="Peluncur aplikasi" IsChecked="{Binding S.Features.Launcher}" />
+                                </WrapPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <TextBlock Text="Simpan riwayat clipboard maks." Style="{StaticResource Label}" />
+                                    <TextBox Width="50" Text="{Binding S.ClipboardMaxItems}" />
+                                    <TextBlock Text="item" Style="{StaticResource Label}" Margin="6,0,20,0" />
+                                    <CheckBox Content="Ingat riwayat teks setelah aplikasi ditutup" IsChecked="{Binding S.ClipboardPersist}" />
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource Hint}" Text="Kata sandi dari password manager yang menandai clipboard sebagai rahasia tidak akan disimpan." />
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <TextBlock Text="Pomodoro: fokus" Style="{StaticResource Label}" />
+                                    <TextBox Width="44" Text="{Binding S.Pomodoro.WorkMinutes}" />
+                                    <TextBlock Text="mnt, istirahat" Style="{StaticResource Label}" Margin="6,0,6,0" />
+                                    <TextBox Width="44" Text="{Binding S.Pomodoro.ShortBreakMinutes}" />
+                                    <TextBlock Text="mnt, istirahat panjang" Style="{StaticResource Label}" Margin="6,0,6,0" />
+                                    <TextBox Width="44" Text="{Binding S.Pomodoro.LongBreakMinutes}" />
+                                    <TextBlock Text="mnt setiap" Style="{StaticResource Label}" Margin="6,0,6,0" />
+                                    <TextBox Width="44" Text="{Binding S.Pomodoro.CyclesBeforeLongBreak}" />
+                                    <TextBlock Text="sesi" Style="{StaticResource Label}" Margin="6,0,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Text="Jaringan &amp; server" Style="{StaticResource SectionTitle}" />
+                                <WrapPanel>
+                                    <CheckBox Content="Ping perangkat up/down" IsChecked="{Binding S.Features.Ping}" />
+                                    <CheckBox Content="Kecepatan unggah/unduh" IsChecked="{Binding S.Features.NetSpeed}" />
+                                    <CheckBox Content="MikroTik (CPU, RAM, trafik)" IsChecked="{Binding S.Features.MikroTik}" />
+                                    <CheckBox Content="Cek situs, LMS &amp; SSL" IsChecked="{Binding S.Features.Websites}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Text="Sistem" Style="{StaticResource SectionTitle}" />
+                                <WrapPanel>
+                                    <CheckBox Content="CPU, RAM, disk" IsChecked="{Binding S.Features.SystemMonitor}" />
+                                    <CheckBox Content="Suhu &amp; GPU" IsChecked="{Binding S.Features.Temperature}" />
+                                    <CheckBox Content="Indikator mikrofon/kamera" IsChecked="{Binding S.Features.PrivacyIndicator}" />
+                                </WrapPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <TextBlock Text="Peringatan suhu CPU/zona ≥" Style="{StaticResource Label}" />
+                                    <TextBox Width="50" Text="{Binding S.TemperatureWarnC}" />
+                                    <TextBlock Text="°C     GPU ≥" Style="{StaticResource Label}" Margin="6,0,6,0" />
+                                    <TextBox Width="50" Text="{Binding S.GpuTemperatureWarnC}" />
+                                    <TextBlock Text="°C" Style="{StaticResource Label}" Margin="6,0,0,0" />
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource Hint}" Text="Suhu dibaca dari zona termal ACPI Windows (tanpa driver tambahan) dan NVML untuk GPU NVIDIA. Tidak semua PC menyediakan sensor ini." />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Text="Lanjutan" Style="{StaticResource SectionTitle}" />
+                                <CheckBox Content="Tampilkan notifikasi aplikasi lain di pulau" IsChecked="{Binding S.Features.Notifications}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============================================================ JARINGAN -->
+            <TabItem Header="Jaringan &amp; situs" Tag="network">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,4,8,8">
+                        <TextBlock Text="Jaringan &amp; situs" Style="{StaticResource H1}" />
+                        <TextBlock Text="Perangkat yang di-ping dan situs yang dicek. Peringatan darurat muncul saat perangkat/situs tidak merespons beberapa kali berturut-turut." Style="{StaticResource Hint}" />
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Text="Perangkat (ping)" Style="{StaticResource SectionTitle}" />
+                                <DataGrid x:Name="PingGrid" ItemsSource="{Binding PingTargets}">
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="Aktif" Width="50">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" Margin="0" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="Nama" Binding="{Binding Name}" Width="*" />
+                                        <DataGridTextColumn Header="IP / host" Binding="{Binding Host}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="+ Tambah perangkat" Command="{Binding AddPingCommand}" />
+                                    <Button Content="Hapus terpilih" Command="{Binding RemovePingCommand}" CommandParameter="{Binding SelectedItem, ElementName=PingGrid}" />
+                                </StackPanel>
+                                <WrapPanel Margin="0,10,0,0">
+                                    <TextBlock Text="Interval (detik)" Style="{StaticResource Label}" />
+                                    <TextBox Width="50" Text="{Binding S.PingIntervalSeconds}" Margin="0,0,16,0" />
+                                    <TextBlock Text="Timeout (ms)" Style="{StaticResource Label}" />
+                                    <TextBox Width="60" Text="{Binding S.PingTimeoutMs}" Margin="0,0,16,0" />
+                                    <TextBlock Text="Dianggap down setelah gagal" Style="{StaticResource Label}" />
+                                    <TextBox Width="40" Text="{Binding S.PingFailThreshold}" />
+                                    <TextBlock Text="kali" Style="{StaticResource Label}" Margin="6,0,0,0" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Text="Situs, LMS &amp; SSL" Style="{StaticResource SectionTitle}" />
+                                <DataGrid x:Name="SiteGrid" ItemsSource="{Binding Websites}">
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="Aktif" Width="50">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" Margin="0" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="Nama" Binding="{Binding Name}" Width="140" />
+                                        <DataGridTextColumn Header="URL" Binding="{Binding Url}" Width="*" />
+                                        <DataGridTemplateColumn Header="Cek SSL" Width="70">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding CheckSsl, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" Margin="0" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="+ Tambah situs" Command="{Binding AddWebsiteCommand}" />
+                                    <Button Content="Hapus terpilih" Command="{Binding RemoveWebsiteCommand}" CommandParameter="{Binding SelectedItem, ElementName=SiteGrid}" />
+                                </StackPanel>
+                                <WrapPanel Margin="0,10,0,0">
+                                    <TextBlock Text="Interval (detik)" Style="{StaticResource Label}" />
+                                    <TextBox Width="60" Text="{Binding S.WebsiteIntervalSeconds}" Margin="0,0,16,0" />
+                                    <TextBlock Text="Down setelah gagal" Style="{StaticResource Label}" />
+                                    <TextBox Width="40" Text="{Binding S.WebsiteFailThreshold}" Margin="0,0,16,0" />
+                                    <TextBlock Text="Peringatan SSL jika sisa ≤" Style="{StaticResource Label}" />
+                                    <TextBox Width="44" Text="{Binding S.SslWarnDays}" />
+                                    <TextBlock Text="hari" Style="{StaticResource Label}" Margin="6,0,0,0" />
+                                </WrapPanel>
+                                <TextBlock Style="{StaticResource Hint}" Text="Status HTTP 2xx/3xx = normal, 4xx = peringatan, 5xx/timeout = down. Redirect ke halaman login (misalnya Moodle) dianggap normal." />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============================================================ MIKROTIK -->
+            <TabItem Header="MikroTik" Tag="mikrotik">
+                <Grid Margin="4,4,8,8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="MikroTik" Style="{StaticResource H1}" />
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Memakai RouterOS API (port 8728) atau API-SSL (8729). Aktifkan dengan: /ip service enable api. Sebaiknya buat user khusus grup read-only. Kata sandi disimpan terenkripsi (Windows DPAPI) dan hanya bisa dibuka oleh akun Windows ini." />
+                    </StackPanel>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="+ Tambah" Command="{Binding AddRouterCommand}" />
+                                <Button Content="Hapus" Command="{Binding RemoveRouterCommand}" Margin="0" />
+                            </StackPanel>
+                            <ListBox ItemsSource="{Binding Routers}" SelectedItem="{Binding SelectedRouter}" DisplayMemberPath="Name" />
+                        </DockPanel>
+                        <Border Grid.Column="2" Style="{StaticResource Section}" VerticalAlignment="Top"
+                                Visibility="{Binding HasSelectedRouter, Converter={StaticResource BoolToVis}}">
+                            <Grid DataContext="{Binding SelectedRouter}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="140" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <CheckBox Grid.ColumnSpan="2" Content="Aktif" IsChecked="{Binding Enabled}" />
+                                <TextBlock Grid.Row="1" Text="Nama" Style="{StaticResource Label}" Margin="0,8,12,0" />
+                                <TextBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Grid.Row="2" Text="IP / host" Style="{StaticResource Label}" Margin="0,8,12,0" />
+                                <TextBox Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Grid.Row="3" Text="Port" Style="{StaticResource Label}" Margin="0,8,12,0" />
+                                <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,8,0,0">
+                                    <TextBox Width="70" Text="{Binding Port}" />
+                                    <CheckBox Content="Pakai API-SSL (TLS)" IsChecked="{Binding UseSsl}" Margin="16,0,16,0" />
+                                    <CheckBox Content="Izinkan sertifikat self-signed" IsChecked="{Binding AllowInvalidCertificate}" />
+                                </StackPanel>
+                                <TextBlock Grid.Row="4" Text="Username" Style="{StaticResource Label}" Margin="0,8,12,0" />
+                                <TextBox Grid.Row="4" Grid.Column="1" Margin="0,8,0,0" Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Grid.Row="5" Text="Password" Style="{StaticResource Label}" Margin="0,8,12,0" />
+                                <PasswordBox x:Name="RouterPassword" Grid.Row="5" Grid.Column="1" Margin="0,8,0,0" Padding="4,3" PasswordChanged="RouterPassword_PasswordChanged" />
+                                <TextBlock Grid.Row="6" Text="Interface dipantau" Style="{StaticResource Label}" Margin="0,8,12,0" />
+                                <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal" Margin="0,8,0,0">
+                                    <TextBox Width="140" Text="{Binding Interface, UpdateSourceTrigger=PropertyChanged}" />
+                                    <CheckBox Content="Peringatan jika interface down" IsChecked="{Binding AlertInterfaceDown}" Margin="16,0,0,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="7" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,14,0,0">
+                                    <Button x:Name="TestRouterButton" Content="Tes koneksi" Click="TestRouter_Click" />
+                                    <TextBlock x:Name="TestRouterResult" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="380" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- ============================================================ PENGINGAT -->
+            <TabItem Header="Pengingat" Tag="reminders">
+                <Grid Margin="4,4,8,8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Pengingat &amp; agenda" Style="{StaticResource H1}" />
+                        <TextBlock Style="{StaticResource Hint}" Text="Cocok untuk jadwal mengajar, rapat, atau tenggat. Pengingat berulang bisa harian, hari kerja, atau mingguan." />
+                    </StackPanel>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="300" />
+                        </Grid.ColumnDefinitions>
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="+ Tambah" Command="{Binding AddReminderCommand}" />
+                                <Button Content="Hapus" Command="{Binding RemoveReminderCommand}" Margin="0" />
+                            </StackPanel>
+                            <ListBox ItemsSource="{Binding Reminders}" SelectedItem="{Binding SelectedReminder}" DisplayMemberPath="Summary" />
+                        </DockPanel>
+                        <Border Grid.Column="2" Style="{StaticResource Section}" VerticalAlignment="Top"
+                                Visibility="{Binding HasSelectedReminder, Converter={StaticResource BoolToVis}}">
+                            <StackPanel DataContext="{Binding SelectedReminder}">
+                                <CheckBox Content="Aktif" IsChecked="{Binding Enabled}" />
+                                <TextBlock Text="Judul" Margin="0,8,0,4" />
+                                <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="Tanggal (mulai)" Margin="0,8,0,4" />
+                                <DatePicker SelectedDate="{Binding Date}" />
+                                <TextBlock Text="Jam (HH:mm)" Margin="0,8,0,4" />
+                                <TextBox Text="{Binding Time, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left" />
+                                <TextBlock Text="Ulangi" Margin="0,8,0,4" />
+                                <ComboBox ItemsSource="{Binding DataContext.RepeatOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                          DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Repeat}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock Text="Beri tahu lebih awal" Style="{StaticResource Label}" />
+                        <TextBox Width="50" Text="{Binding S.ReminderLeadMinutes}" />
+                        <TextBlock Text="menit sebelumnya (0 = tidak)" Style="{StaticResource Label}" Margin="6,0,0,0" />
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- ============================================================ APLIKASI -->
+            <TabItem Header="Peluncur aplikasi" Tag="apps">
+                <StackPanel Margin="4,4,8,8">
+                    <TextBlock Text="Peluncur aplikasi" Style="{StaticResource H1}" />
+                    <TextBlock Style="{StaticResource Hint}" Text="Aplikasi, file, folder, atau URL (misalnya LMS, Winbox, dashboard router) yang bisa dibuka cepat dari panel. Kamu juga bisa menyeret shortcut ke tab Aplikasi di pulau." />
+                    <DataGrid x:Name="LauncherGrid" ItemsSource="{Binding Launcher}" MaxHeight="300">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nama" Binding="{Binding Name}" Width="160" />
+                            <DataGridTextColumn Header="Path / URL" Binding="{Binding Path}" Width="*" />
+                            <DataGridTextColumn Header="Argumen" Binding="{Binding Arguments}" Width="120" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <WrapPanel>
+                        <Button Content="+ Aplikasi / file…" Click="AddLauncherFile_Click" Margin="0,0,8,6" />
+                        <Button Content="+ Folder…" Click="AddLauncherFolder_Click" Margin="0,0,8,6" />
+                        <Button Content="+ URL" Command="{Binding AddUrlCommand}" Margin="0,0,8,6" />
+                        <Button Content="Naik" Command="{Binding MoveLauncherUpCommand}" CommandParameter="{Binding SelectedItem, ElementName=LauncherGrid}" Margin="0,0,8,6" />
+                        <Button Content="Turun" Command="{Binding MoveLauncherDownCommand}" CommandParameter="{Binding SelectedItem, ElementName=LauncherGrid}" Margin="0,0,8,6" />
+                        <Button Content="Hapus terpilih" Command="{Binding RemoveLauncherCommand}" CommandParameter="{Binding SelectedItem, ElementName=LauncherGrid}" Margin="0,0,8,6" />
+                    </WrapPanel>
+                </StackPanel>
+            </TabItem>
+
+            <!-- ============================================================ NOTIFIKASI -->
+            <TabItem Header="Notifikasi" Tag="notifications">
+                <StackPanel Margin="4,4,8,8">
+                    <TextBlock Text="Notifikasi aplikasi lain" Style="{StaticResource H1}" />
+                    <TextBlock Style="{StaticResource Hint}" Text="Pulau membaca daftar notifikasi Windows (hanya baca) lalu menampilkan yang terbaru selama beberapa detik. Notifikasi asli Windows tetap muncul seperti biasa." />
+                    <Border Style="{StaticResource Section}">
+                        <StackPanel>
+                            <CheckBox Content="Sembunyikan isi pesan (hanya tampilkan nama aplikasi)" IsChecked="{Binding S.NotificationHideContent}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <TextBlock Text="Lama tampil" Style="{StaticResource Label}" />
+                                <Slider x:Name="NotifSlider" Width="200" Minimum="2" Maximum="15" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding S.NotificationSeconds}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Value, ElementName=NotifSlider, StringFormat={}{0:0} detik}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="Abaikan aplikasi (pisahkan dengan koma), misal: Edge, Teams" Margin="0,12,0,4" />
+                            <TextBox Text="{Binding S.NotificationBlockedApps, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+            <!-- ============================================================ TENTANG -->
+            <TabItem Header="Tentang" Tag="about">
+                <StackPanel Margin="4,4,8,8">
+                    <TextBlock Text="Dynamic Island for Windows" Style="{StaticResource H1}" />
+                    <TextBlock Text="{Binding Version, StringFormat=Versi {0}}" Style="{StaticResource Hint}" />
+                    <Border Style="{StaticResource Section}">
+                        <StackPanel>
+                            <TextBlock TextWrapping="Wrap" Text="Pulau notifikasi bergaya Dynamic Island untuk Windows 10 dan 11, dengan prioritas bertingkat: darurat, sesaat, berlangsung, dan diam." />
+                            <TextBlock Text="Folder data (pengaturan &amp; log):" Margin="0,12,0,4" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding DataFolder}" TextWrapping="Wrap" Foreground="#FF505055" />
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button Content="Buka folder data" Click="OpenDataFolder_Click" />
+                                <Button Content="Buka folder log" Click="OpenLogFolder_Click" />
+                            </StackPanel>
+                            <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Foreground="#FF6B6B70" FontSize="12"
+                                       Text="Pengaturan disimpan di %APPDATA%\DynamicIsland, terpisah dari folder program, jadi aman saat kode di-push ke GitHub. Lisensi MIT." />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
+        <Border Grid.Row="1" Background="White" BorderBrush="#FFE4E4E8" BorderThickness="0,1,0,0" Padding="14,10">
+            <DockPanel>
+                <TextBlock x:Name="ValidationText" Foreground="#FFC62828" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="460" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Batal" Click="Cancel_Click" IsCancel="True" />
+                    <Button Content="Terapkan" Click="Apply_Click" />
+                    <Button Content="Simpan &amp; tutup" Click="Save_Click" IsDefault="True" Margin="0" FontWeight="SemiBold" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

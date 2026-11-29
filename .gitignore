@@ -1,0 +1,13 @@
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+*.user
+*.suo
+.vs/
+.vscode/
+*.swp
+# Local data never lives in the repo (settings are in %APPDATA%\DynamicIsland)
+settings.json
+clipboard.json
