@@ -61,7 +61,7 @@ public sealed class MikroTikClient : IDisposable
     /// <summary>Sends one command and returns the attribute maps of every !re sentence plus the final !done.</summary>
     public async Task<List<Dictionary<string, string>>> CommandAsync(IEnumerable<string> words, CancellationToken ct)
     {
-        if (_stream == null) throw new InvalidOperationException("Belum tersambung");
+        if (_stream == null) throw new InvalidOperationException(L.T("Belum tersambung"));
         var bytes = RouterOsProtocol.EncodeSentence(words);
         await _stream.WriteAsync(bytes, ct).ConfigureAwait(false);
         await _stream.FlushAsync(ct).ConfigureAwait(false);
@@ -87,7 +87,7 @@ public sealed class MikroTikClient : IDisposable
                     return rows;
                 case "!trap":
                     // drain until !done
-                    var msg = attrs.TryGetValue("message", out var m) ? m : "Perintah ditolak router";
+                    var msg = attrs.TryGetValue("message", out var m) ? m : L.T("Perintah ditolak router");
                     while (true)
                     {
                         var s2 = await ReadSentenceAsync(timeout.Token).ConfigureAwait(false);
@@ -95,7 +95,7 @@ public sealed class MikroTikClient : IDisposable
                     }
                     throw new MikroTikException(msg);
                 case "!fatal":
-                    throw new MikroTikException(sentence.Count > 1 ? sentence[1] : "Koneksi ditutup router");
+                    throw new MikroTikException(sentence.Count > 1 ? sentence[1] : L.T("Koneksi ditutup router"));
             }
         }
     }
@@ -141,7 +141,7 @@ public sealed class MikroTikClient : IDisposable
         while (off < buf.Length)
         {
             int n = await _stream!.ReadAsync(buf.AsMemory(off), ct).ConfigureAwait(false);
-            if (n <= 0) throw new IOException("Koneksi router terputus");
+            if (n <= 0) throw new IOException(L.T("Koneksi router terputus"));
             off += n;
         }
     }

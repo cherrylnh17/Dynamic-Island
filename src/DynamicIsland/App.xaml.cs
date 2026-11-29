@@ -21,8 +21,9 @@ public partial class App : Application
     private FeatureSet _features = null!;
     private IslandViewModel _vm = null!;
     private IslandWindow _island = null!;
+    private UpdateService _updates = null!;
     private Forms.NotifyIcon? _tray;
-    private Forms.ToolStripMenuItem? _hideItem, _dndOff, _dndEmergency, _dndHide;
+    private Forms.ToolStripMenuItem? _hideItem, _dndOff, _dndEmergency, _dndHide, _updateItem;
     private SettingsWindow? _settingsWindow;
     private DateTime _settingsOpenedAt;
     private bool _exiting;
@@ -39,6 +40,8 @@ public partial class App : Application
         _store = new SettingsStore();
         _store.Load();
         _store.Dispatch = a => Ui.Post(a);
+        Loc.Instance.SetLanguage(_store.Current.Language);
+        Log.Info($"Versi {AppPaths.Version}, bahasa {Loc.Instance.Code}");
         Sounds.Enabled = () => _store.Current.PlaySounds;
 
         _activities = new ActivityManager { DefaultTransientDuration = TimeSpan.FromSeconds(_store.Current.TransientSeconds) };
@@ -50,12 +53,20 @@ public partial class App : Application
 
         _island = new IslandWindow(_ctx, _vm);
         _island.Show();
+        Theme.SystemThemeChanged += () => _island.ApplyAppearance();
+        Loc.Instance.LanguageChanged += OnLanguageChanged;
+
+        _updates = new UpdateService(_ctx) { RequestExit = () => Ui.Post(ExitApp) };
+        _updates.StatusChanged += UpdateTrayChecks;
 
         CreateTrayIcon();
         SyncServices();
         StartupRegistration.Apply(_store.Current.StartWithWindows);
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
         SystemEvents.SessionEnding += (_, _) => Ui.Post(() => _store.Save());
+
+        _updates.OnStartup(Program.ArgValue(Environment.GetCommandLineArgs(), "--updated-from"));
+        _updates.Start();
 
         if (!_store.Current.FirstRunDone)
         {
@@ -67,9 +78,9 @@ public partial class App : Application
                     a.Source = "App";
                     a.Kind = ActivityKind.Generic;
                     a.Glyph = Core.Glyphs.Lightbulb;
-                    a.Title = "Dynamic Island aktif";
-                    a.Subtitle = "Arahkan kursor ke pulau • klik kanan untuk pengaturan";
-                    a.Accent = Palette.Blue;
+                    a.Title = L.T("Dynamic Island aktif");
+                    a.Subtitle = L.T("Arahkan kursor ke pulau • klik kanan untuk pengaturan");
+                    a.Accent = Palette.Accent;
                 }, TimeSpan.FromSeconds(7))));
         }
         Log.Info("Startup selesai");
@@ -120,7 +131,7 @@ public partial class App : Application
             return;
         }
         _settingsOpenedAt = DateTime.Now;
-        _settingsWindow = new SettingsWindow(_store.Current, ApplyNewSettings, tab);
+        _settingsWindow = new SettingsWindow(_store.Current, ApplyNewSettings, _updates, tab);
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
         _settingsWindow.Show();
         _settingsWindow.Activate();
@@ -134,6 +145,8 @@ public partial class App : Application
         incoming.FileTray = cur.FileTray.ToList();
         incoming.LastTimerMinutes = cur.LastTimerMinutes;
         incoming.FirstRunDone = cur.FirstRunDone;
+        incoming.LastUpdateCheckUtc = cur.LastUpdateCheckUtc;
+        incoming.SkippedVersion = cur.SkippedVersion;
         foreach (var r in incoming.Reminders)
         {
             var c = cur.Reminders.FirstOrDefault(x => x.Id == r.Id);
@@ -147,7 +160,9 @@ public partial class App : Application
         foreach (var added in cur.Reminders.Where(c => c.CreatedAt > _settingsOpenedAt && incoming.Reminders.All(r => r.Id != c.Id)))
             incoming.Reminders.Add(added);
 
+        bool languageChanged = !string.Equals(cur.Language, incoming.Language, StringComparison.OrdinalIgnoreCase);
         _store.Replace(incoming);
+        if (languageChanged) Loc.Instance.SetLanguage(incoming.Language);
         _activities.DefaultTransientDuration = TimeSpan.FromSeconds(incoming.TransientSeconds);
         StartupRegistration.Apply(incoming.StartWithWindows);
         SyncServices();
@@ -179,31 +194,11 @@ public partial class App : Application
         {
             using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("DynamicIsland.island.ico");
             var icon = stream != null ? new System.Drawing.Icon(stream) : System.Drawing.SystemIcons.Application;
-            var menu = new Forms.ContextMenuStrip();
-            menu.Items.Add("Buka panel", null, (_, _) => Ui.Post(() => _island.OpenPanel("home", force: true)));
-            menu.Items.Add("Pengaturan…", null, (_, _) => Ui.Post(() => OpenSettings("general")));
-            menu.Items.Add(new Forms.ToolStripSeparator());
-            _hideItem = new Forms.ToolStripMenuItem("Sembunyikan pulau", null, (_, _) => Ui.Post(() =>
-            {
-                _island.SetUserHidden(!_island.UserHidden);
-                UpdateTrayChecks();
-            }));
-            menu.Items.Add(_hideItem);
-            var dnd = new Forms.ToolStripMenuItem("Jangan ganggu");
-            _dndOff = new Forms.ToolStripMenuItem("Mati", null, (_, _) => SetDnd(DndMode.Off));
-            _dndEmergency = new Forms.ToolStripMenuItem("Hanya darurat", null, (_, _) => SetDnd(DndMode.EmergencyOnly));
-            _dndHide = new Forms.ToolStripMenuItem("Sembunyikan semua", null, (_, _) => SetDnd(DndMode.HideAll));
-            dnd.DropDownItems.AddRange(new Forms.ToolStripItem[] { _dndOff, _dndEmergency, _dndHide });
-            menu.Items.Add(dnd);
-            menu.Items.Add(new Forms.ToolStripSeparator());
-            menu.Items.Add("Folder data & log", null, (_, _) => Shell.Open(AppPaths.DataDirectory));
-            menu.Items.Add("Keluar", null, (_, _) => Ui.Post(ExitApp));
-
             _tray = new Forms.NotifyIcon
             {
                 Icon = icon,
                 Text = "Dynamic Island",
-                ContextMenuStrip = menu,
+                ContextMenuStrip = BuildTrayMenu(),
                 Visible = true,
             };
             _tray.MouseClick += (_, e) =>
@@ -217,6 +212,61 @@ public partial class App : Application
         {
             Log.Error("Ikon tray gagal dibuat", ex);
         }
+    }
+
+    private Forms.ContextMenuStrip BuildTrayMenu()
+    {
+        var menu = new Forms.ContextMenuStrip();
+        menu.Items.Add(L.T("Buka panel"), null, (_, _) => Ui.Post(() => _island.OpenPanel("home", force: true)));
+        menu.Items.Add(L.T("Pengaturan…"), null, (_, _) => Ui.Post(() => OpenSettings("general")));
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        _hideItem = new Forms.ToolStripMenuItem(L.T("Sembunyikan pulau"), null, (_, _) => Ui.Post(() =>
+        {
+            _island.SetUserHidden(!_island.UserHidden);
+            UpdateTrayChecks();
+        }));
+        menu.Items.Add(_hideItem);
+        var dnd = new Forms.ToolStripMenuItem(L.T("Jangan ganggu"));
+        _dndOff = new Forms.ToolStripMenuItem(L.T("Mati"), null, (_, _) => SetDnd(DndMode.Off));
+        _dndEmergency = new Forms.ToolStripMenuItem(L.T("Hanya darurat"), null, (_, _) => SetDnd(DndMode.EmergencyOnly));
+        _dndHide = new Forms.ToolStripMenuItem(L.T("Sembunyikan semua"), null, (_, _) => SetDnd(DndMode.HideAll));
+        dnd.DropDownItems.AddRange(new Forms.ToolStripItem[] { _dndOff, _dndEmergency, _dndHide });
+        menu.Items.Add(dnd);
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        _updateItem = new Forms.ToolStripMenuItem(L.T("Periksa pembaruan"), null, (_, _) => Ui.Post(() =>
+        {
+            if (_updates.HasUpdate) OpenSettings("about");
+            else _ = _updates.CheckAsync(manual: true);
+        }));
+        menu.Items.Add(_updateItem);
+        menu.Items.Add(L.T("Folder data & log"), null, (_, _) => Shell.Open(AppPaths.DataDirectory));
+        menu.Items.Add(L.T("Keluar"), null, (_, _) => Ui.Post(ExitApp));
+        return menu;
+    }
+
+    private void OnLanguageChanged()
+    {
+        if (_tray != null)
+        {
+            var old = _tray.ContextMenuStrip;
+            _tray.ContextMenuStrip = BuildTrayMenu();
+            old?.Dispose();
+            UpdateTrayChecks();
+        }
+        // Lists in the settings window (combo boxes) are built once: reopen it on the same tab.
+        if (_settingsWindow != null)
+        {
+            var tab = _settingsWindow.CurrentTab;
+            Ui.Post(() =>
+            {
+                if (_settingsWindow == null) return;
+                var w = _settingsWindow;
+                _settingsWindow = null;
+                w.Close();
+                OpenSettings(tab);
+            });
+        }
+        _island.Refresh(force: true);
     }
 
     private void SetDnd(DndMode mode)
@@ -233,7 +283,12 @@ public partial class App : Application
     private void UpdateTrayChecks()
     {
         if (_hideItem == null) return;
-        _hideItem.Text = _island.UserHidden ? "Tampilkan pulau" : "Sembunyikan pulau";
+        _hideItem.Text = _island.UserHidden ? L.T("Tampilkan pulau") : L.T("Sembunyikan pulau");
+        if (_updateItem != null)
+        {
+            _updateItem.Text = _updates.HasUpdate ? L.F("Perbarui ke versi {0}…", _updates.AvailableVersion) : L.T("Periksa pembaruan");
+            _updateItem.Enabled = !_updates.IsBusy;
+        }
         var d = _store.Current.DoNotDisturb;
         if (_dndOff != null) _dndOff.Checked = d == DndMode.Off;
         if (_dndEmergency != null) _dndEmergency.Checked = d == DndMode.EmergencyOnly;
@@ -247,6 +302,7 @@ public partial class App : Application
         if (_exiting) return;
         _exiting = true;
         Log.Info("Keluar");
+        try { _updates.Stop(); } catch { /* ignore */ }
         try { _settingsWindow?.Close(); } catch { /* ignore */ }
         foreach (var s in _ctx.Services) s.Stop();
         _store.Save();

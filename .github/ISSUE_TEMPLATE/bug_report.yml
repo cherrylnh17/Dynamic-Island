@@ -1,0 +1,32 @@
+name: Bug report / Laporan bug
+description: Something doesn't work / Ada yang tidak berjalan
+labels: [bug]
+body:
+  - type: input
+    id: app
+    attributes:
+      label: App version / Versi aplikasi
+      description: Settings → About & updates / Pengaturan → Tentang & pembaruan
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version / Versi Windows
+      placeholder: "Windows 11 23H2"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Apa yang terjadi?
+      description: Steps, what you expected, what happened. / Langkah, yang diharapkan, yang terjadi.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Newest file in %APPDATA%\DynamicIsland\logs (remove private info). / File terbaru di %APPDATA%\DynamicIsland\logs (hapus info pribadi).
+      render: text

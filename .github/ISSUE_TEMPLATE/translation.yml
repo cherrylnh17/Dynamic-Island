@@ -1,0 +1,18 @@
+name: Translation / Terjemahan
+description: New language or a wrong translation / Bahasa baru atau terjemahan yang salah
+labels: [translation]
+body:
+  - type: input
+    id: lang
+    attributes:
+      label: Language / Bahasa
+      placeholder: "fr, jv, ms…"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details / Detail
+      description: Wrong text and the better version, or attach your <code>.json file. / Teks yang salah dan perbaikannya, atau lampirkan file <kode>.json.
+    validations:
+      required: true

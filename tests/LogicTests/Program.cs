@@ -16,6 +16,11 @@ internal static class Program
 
     private static int Main()
     {
+        // The tests below check Indonesian (source language) texts.
+        Loc.Instance.SetLanguage("id");
+        LocTests();
+        UpdateTests();
+        Loc.Instance.SetLanguage("id");
         ActivityTests();
         ReminderTests();
         RouterOsTests();
@@ -33,6 +38,90 @@ internal static class Program
         }
         Console.WriteLine($"Passed {_passed}, failed {_failed}");
         return _failed == 0 ? 0 : 1;
+    }
+
+    private static void LocTests()
+    {
+        var loc = Loc.Instance;
+        Check(loc.Available.Any(l => l.Code == "en") && loc.Available.Any(l => l.Code == "id"), "loc: id and en are built in");
+        loc.SetLanguage("id");
+        Check(L.T("Baterai lemah") == "Baterai lemah", "loc: id is the source text");
+        Check(L.F("Versi {0} tersedia", "1.2.0") == "Versi 1.2.0 tersedia", "loc: id format");
+        Check(L.P("{0} situs down", 1) == "1 situs down" && L.P("{0} situs down", 3) == "3 situs down", "loc: id has one form");
+        Check(Fmt.Number(1.5) == "1,5", "loc: id decimal comma");
+        Check(Fmt.Duration(TimeSpan.FromMinutes(125)) == "2j 05m", "loc: id duration");
+        Check(Fmt.ShortDate(new DateTime(2026, 11, 30)) == "Sen, 30 Nov", "loc: id short date");
+
+        int changed = 0;
+        loc.LanguageChanged += () => changed++;
+        loc.SetLanguage("en");
+        Check(changed == 1 && loc.Code == "en", "loc: switch raises event");
+        Check(L.T("Baterai lemah") == "Battery low", "loc: en translation");
+        Check(L.F("Versi {0} tersedia", "1.2.0") == "Version 1.2.0 available", "loc: en format");
+        Check(L.P("{0} situs down", 1) == "1 site down" && L.P("{0} situs down", 3) == "3 sites down", "loc: en singular/plural");
+        Check(L.P("{0} menit", 0) == "0 minutes", "loc: en zero is plural");
+        Check(L.P("Sesi {0} • {1} menit", 1, 3, 1) == "Session 3 • 1 minute", "loc: plural with other args");
+        Check(L.T("Aplikasi & shortcut|*.exe;*.lnk;*.url;*.bat;*.cmd|Semua file|*.*").StartsWith("Apps & shortcuts|", StringComparison.Ordinal), "loc: '|' in a source key is not a plural");
+        Check(Fmt.Number(1.5) == "1.5", "loc: en decimal point");
+        Check(Fmt.Duration(TimeSpan.FromMinutes(125)) == "2h 05m", "loc: en duration");
+        Check(Fmt.Duration(TimeSpan.FromSeconds(45)) == "45s", "loc: en seconds");
+        Check(Fmt.ShortDate(new DateTime(2026, 11, 30)) == "Mon, Nov 30", "loc: en short date");
+        Check(L.T("teks yang belum diterjemahkan") == "teks yang belum diterjemahkan", "loc: unknown key falls back to source");
+        Check(loc.ResolveCode("xx") == loc.ResolveCode("auto"), "loc: unknown code resolves like auto");
+        loc.SetLanguage("en");
+        Check(changed == 1, "loc: same language does not raise");
+
+        // A broken translation must not crash: fall back to the source pattern.
+        var broken = Loc.Parse(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(
+            "{ \"language\": { \"code\": \"zz\", \"name\": \"Test\", \"culture\": \"en-US\" }, \"strings\": { \"a {0}\": \"b {1}\", }, }")), "x");
+        Check(broken.Info.Code == "zz" && broken.Info.Name == "Test" && broken.Strings["a {0}"] == "b {1}", "loc: parse file with trailing commas");
+        loc.LanguageChanged -= () => changed++;
+    }
+
+    private static void UpdateTests()
+    {
+        Check(AppVersion.TryParse("v1.2.3", out var v) && v.Major == 1 && v.Minor == 2 && v.Patch == 3 && !v.IsPreRelease, "ver: parse v1.2.3");
+        Check(AppVersion.Parse("1.1").ToString() == "1.1.0", "ver: missing patch is 0");
+        Check(AppVersion.Parse("1.2.0-beta.2").IsPreRelease, "ver: pre-release");
+        Check(AppVersion.Parse("1.0.0+abc").ToString() == "1.0.0", "ver: build metadata ignored");
+        Check(!AppVersion.TryParse("latest", out _), "ver: rejects text");
+        Check(AppVersion.Parse("1.10.0").CompareTo(AppVersion.Parse("1.9.9")) > 0, "ver: numeric compare");
+        Check(AppVersion.Parse("1.1.0").CompareTo(AppVersion.Parse("1.1.0-rc.1")) > 0, "ver: release > pre-release");
+        Check(AppVersion.Parse("1.1.0-beta.10").CompareTo(AppVersion.Parse("1.1.0-beta.2")) > 0, "ver: pre-release numeric parts");
+        Check(AppVersion.Parse("1.1.0-beta").CompareTo(AppVersion.Parse("1.1.0-alpha")) > 0, "ver: pre-release text");
+        Check(AppVersion.Parse("v1.0.0").CompareTo(AppVersion.Parse("1.0.0")) == 0, "ver: equal");
+
+        const string json = @"[
+          { ""tag_name"": ""v1.3.0-beta.1"", ""name"": ""Beta"", ""prerelease"": true, ""draft"": false, ""body"": ""beta"",
+            ""html_url"": ""https://github.com/o/r/releases/tag/v1.3.0-beta.1"", ""published_at"": ""2026-12-10T08:00:00Z"",
+            ""assets"": [ { ""name"": ""DynamicIsland.exe"", ""browser_download_url"": ""https://x/b.exe"", ""size"": 10 },
+                          { ""name"": ""DynamicIsland.exe.sha256"", ""browser_download_url"": ""https://x/b.sha"", ""size"": 90 } ] },
+          { ""tag_name"": ""v1.2.0"", ""name"": """", ""prerelease"": false, ""draft"": false, ""body"": ""## Baru\r\n- fitur"",
+            ""html_url"": ""https://github.com/o/r/releases/tag/v1.2.0"", ""published_at"": ""2026-12-01T08:00:00Z"",
+            ""assets"": [ { ""name"": ""dynamicisland.exe"", ""browser_download_url"": ""https://x/a.exe"", ""size"": 70000000 },
+                          { ""name"": ""DynamicIsland.exe.sha256"", ""browser_download_url"": ""https://x/a.sha"", ""size"": 90 },
+                          { ""name"": ""DynamicIsland-win-x64.zip"", ""browser_download_url"": ""https://x/a.zip"", ""size"": 60000000 } ] },
+          { ""tag_name"": ""v1.4.0"", ""draft"": true, ""assets"": [] },
+          { ""tag_name"": ""v1.5.0"", ""prerelease"": false, ""draft"": false, ""assets"": [ { ""name"": ""DynamicIsland-win-x64.zip"", ""browser_download_url"": ""https://x/c.zip"", ""size"": 1 } ] },
+          { ""tag_name"": ""1.0.0"", ""prerelease"": false, ""draft"": false, ""assets"": [] }
+        ]";
+        var releases = UpdateLogic.ParseReleases(json);
+        Check(releases.Count == 4, "upd: drafts skipped");
+        var stable = UpdateLogic.FindUpdate(releases, AppVersion.Parse("1.1.0"), includePrereleases: false);
+        Check(stable?.Tag == "v1.2.0", "upd: newest stable with exe+sha (zip-only 1.5.0 ignored)");
+        Check(stable?.Title == "v1.2.0", "upd: empty name falls back to tag");
+        Check(stable?.Executable?.Url == "https://x/a.exe" && stable.Checksum?.Url == "https://x/a.sha", "upd: assets found (case-insensitive)");
+        Check(stable?.PublishedUtc == new DateTime(2026, 12, 1, 8, 0, 0, DateTimeKind.Utc), "upd: published date");
+        Check(UpdateLogic.FindUpdate(releases, AppVersion.Parse("1.1.0"), includePrereleases: true)?.Tag == "v1.3.0-beta.1", "upd: beta when opted in");
+        Check(UpdateLogic.FindUpdate(releases, AppVersion.Parse("1.2.0"), includePrereleases: false) == null, "upd: up to date");
+        Check(UpdateLogic.FindUpdate(releases, AppVersion.Parse("1.3.0"), includePrereleases: true) == null, "upd: newer than beta");
+        Check(UpdateLogic.ParseReleases(@"{ ""tag_name"": ""v2.0.0"", ""assets"": [] }").Count == 1, "upd: single release object");
+        Check(UpdateLogic.ShortNotes("## Baru\r\n- fitur") == "Baru\n- fitur", "upd: notes cleaned");
+
+        const string hash = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
+        Check(UpdateLogic.ParseSha256(hash.ToUpperInvariant() + "  DynamicIsland.exe\n") == hash, "upd: sha256sum format");
+        Check(UpdateLogic.ParseSha256("Hash: " + hash) == hash, "upd: sha in text");
+        Check(UpdateLogic.ParseSha256("abc") == null, "upd: no sha");
     }
 
     private static void ActivityTests()

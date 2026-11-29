@@ -28,6 +28,16 @@ public enum IslandStyle
     Notch,
 }
 
+public enum ThemeMode
+{
+    /// <summary>Pulau hitam klasik.</summary>
+    Dark,
+    /// <summary>Pulau terang.</summary>
+    Light,
+    /// <summary>Ikuti mode aplikasi Windows (gelap/terang).</summary>
+    System,
+}
+
 public enum RepeatMode
 {
     None,
@@ -133,8 +143,13 @@ public sealed class PomodoroSettings
 
 public sealed class AppSettings
 {
-    public int Version { get; set; } = 1;
+    public const int CurrentVersion = 2;
+
+    public int Version { get; set; } = CurrentVersion;
     public bool FirstRunDone { get; set; }
+
+    // ---- Bahasa: "auto" (ikuti Windows), "id", "en", atau kode file bahasa lain
+    public string Language { get; set; } = Loc.Auto;
 
     // ---- Umum
     public bool StartWithWindows { get; set; }
@@ -156,9 +171,19 @@ public sealed class AppSettings
     public double TopMargin { get; set; } = 8;
     public double HorizontalOffset { get; set; }
     public double Scale { get; set; } = 1.0;
-    public string BackgroundColor { get; set; } = "#000000";
+    public ThemeMode Theme { get; set; } = ThemeMode.Dark;
+    /// <summary>Kosong = warna bawaan tema (hitam/terang). Diisi = warna latar sendiri.</summary>
+    public string BackgroundColor { get; set; } = "";
     public double BackgroundOpacity { get; set; } = 1.0;
+    public bool UseWindowsAccent { get; set; }
     public string AccentColor { get; set; } = Palette.Blue;
+
+    // ---- Pembaruan (GitHub Releases)
+    public bool CheckForUpdates { get; set; } = true;
+    public bool IncludePrereleases { get; set; }
+    /// <summary>Versi yang dipilih pengguna untuk dilewati ("Lewati versi ini").</summary>
+    public string SkippedVersion { get; set; } = "";
+    public DateTime? LastUpdateCheckUtc { get; set; }
 
     // ---- Fitur
     public FeatureToggles Features { get; set; } = new();
@@ -208,8 +233,8 @@ public sealed class AppSettings
         s.Launcher.Add(new LauncherItem { Name = "File Explorer", Path = "explorer.exe" });
         s.Launcher.Add(new LauncherItem { Name = "Task Manager", Path = "taskmgr.exe" });
         s.Launcher.Add(new LauncherItem { Name = "Terminal", Path = "cmd.exe" });
-        s.Launcher.Add(new LauncherItem { Name = "Kalkulator", Path = "calc.exe" });
-        s.Launcher.Add(new LauncherItem { Name = "Pengaturan", Path = "ms-settings:" });
+        s.Launcher.Add(new LauncherItem { Name = L.T("Kalkulator"), Path = "calc.exe" });
+        s.Launcher.Add(new LauncherItem { Name = L.T("Pengaturan"), Path = "ms-settings:" });
         return s;
     }
 }

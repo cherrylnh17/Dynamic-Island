@@ -4,6 +4,12 @@ namespace DynamicIsland.Core;
 public static class Palette
 {
     public const string Blue = "#0A84FF";
+
+    /// <summary>
+    /// The user's accent color (Settings, Appearance), used for general information on the island.
+    /// Status colors (green/orange/red) keep their meaning. Set by the theme; defaults to <see cref="Blue"/>.
+    /// </summary>
+    public static string Accent { get; set; } = Blue;
     public const string Green = "#30D158";
     public const string Orange = "#FF9F0A";
     public const string Red = "#FF453A";

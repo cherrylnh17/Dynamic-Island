@@ -72,7 +72,15 @@ public sealed class SettingsStore
         s.Reminders ??= new();
         s.Launcher ??= new();
         s.FileTray ??= new();
-        s.BackgroundColor = string.IsNullOrWhiteSpace(s.BackgroundColor) ? "#000000" : s.BackgroundColor;
+        if (s.Version < 2)
+        {
+            // v1 always stored black; in v2 empty means "theme default" so the light theme works.
+            if (string.Equals(s.BackgroundColor?.Trim(), "#000000", StringComparison.OrdinalIgnoreCase)) s.BackgroundColor = "";
+            s.Version = AppSettings.CurrentVersion;
+        }
+        s.BackgroundColor = s.BackgroundColor?.Trim() ?? "";
+        s.Language = string.IsNullOrWhiteSpace(s.Language) ? Loc.Auto : s.Language.Trim();
+        s.SkippedVersion ??= "";
         s.AccentColor = string.IsNullOrWhiteSpace(s.AccentColor) ? Palette.Blue : s.AccentColor;
         s.NotificationBlockedApps ??= "";
         s.Scale = Math.Clamp(s.Scale, 0.7, 1.6);

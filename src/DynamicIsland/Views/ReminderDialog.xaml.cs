@@ -38,17 +38,17 @@ public partial class ReminderDialog : Window
     {
         if (!DateBox.SelectedDate.HasValue || !ReminderEdit.TryParseTime(TimeBox.Text, out var time))
         {
-            ErrorText.Text = "Isi tanggal dan jam dengan benar (contoh jam: 07:30).";
+            ErrorText.Text = L.T("Isi tanggal dan jam dengan benar (contoh jam: 07:30).");
             return;
         }
         var at = DateBox.SelectedDate.Value.Date + time;
         var repeat = RepeatBox.SelectedValue is RepeatMode m ? m : RepeatMode.None;
         if (repeat == RepeatMode.None && at <= DateTime.Now)
         {
-            ErrorText.Text = "Waktunya sudah lewat. Pilih waktu yang akan datang.";
+            ErrorText.Text = L.T("Waktunya sudah lewat. Pilih waktu yang akan datang.");
             return;
         }
-        ReminderTitle = string.IsNullOrWhiteSpace(TitleBox.Text) ? "Pengingat" : TitleBox.Text.Trim();
+        ReminderTitle = string.IsNullOrWhiteSpace(TitleBox.Text) ? L.T("Pengingat") : TitleBox.Text.Trim();
         ReminderAt = at;
         ReminderRepeat = repeat;
         DialogResult = true;

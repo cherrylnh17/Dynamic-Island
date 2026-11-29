@@ -63,7 +63,7 @@ public sealed class BatteryService : IslandService
         SystemEvents.PowerModeChanged -= OnPowerModeChanged;
         Activities.Remove("battery.critical");
         HasBattery = false;
-        Text = "Pemantauan baterai nonaktif";
+        Text = L.T("Pemantauan baterai nonaktif");
     }
 
     private void OnPowerModeChanged(object? sender, PowerModeChangedEventArgs e) => Ui.Post(Poll);
@@ -84,7 +84,7 @@ public sealed class BatteryService : IslandService
         HasBattery = !noBattery;
         if (noBattery)
         {
-            Text = "Tidak ada (PC desktop)";
+            Text = L.T("Tidak ada (PC desktop)");
             Glyph = Glyphs.Battery10;
             return;
         }
@@ -96,7 +96,7 @@ public sealed class BatteryService : IslandService
         IsCharging = charging;
         Glyph = GlyphFor(pct, charging);
         string remaining = !ac && s.BatteryLifeTime > 0 ? " • ±" + Fmt.Duration(TimeSpan.FromSeconds(s.BatteryLifeTime)) : "";
-        Text = $"{pct}%" + (charging ? " • mengisi" : ac ? " • terhubung" : remaining);
+        Text = $"{pct}%" + (charging ? L.T(" • mengisi") : ac ? L.T(" • terhubung") : remaining);
 
         var st = Settings;
         if (!_initialized)
@@ -118,7 +118,7 @@ public sealed class BatteryService : IslandService
                 {
                     a.Kind = ActivityKind.Level;
                     a.Glyph = Glyphs.BatteryCharging;
-                    a.Title = "Mengisi daya";
+                    a.Title = L.T("Mengisi daya");
                     a.Subtitle = null;
                     a.Value = pct / 100.0;
                     a.RightText = $"{pct}%";
@@ -131,8 +131,8 @@ public sealed class BatteryService : IslandService
                 {
                     a.Kind = ActivityKind.Level;
                     a.Glyph = GlyphFor(pct, false);
-                    a.Title = "Memakai baterai";
-                    a.Subtitle = s.BatteryLifeTime > 0 ? "Sisa ±" + Fmt.Duration(TimeSpan.FromSeconds(s.BatteryLifeTime)) : null;
+                    a.Title = L.T("Memakai baterai");
+                    a.Subtitle = s.BatteryLifeTime > 0 ? L.T("Sisa ±") + Fmt.Duration(TimeSpan.FromSeconds(s.BatteryLifeTime)) : null;
                     a.Value = pct / 100.0;
                     a.RightText = $"{pct}%";
                     a.Accent = pct <= st.BatteryLowPercent ? Palette.Orange : Palette.Gray;
@@ -147,8 +147,8 @@ public sealed class BatteryService : IslandService
             {
                 a.Kind = ActivityKind.Level;
                 a.Glyph = GlyphFor(pct, false);
-                a.Title = "Baterai lemah";
-                a.Subtitle = "Sambungkan charger";
+                a.Title = L.T("Baterai lemah");
+                a.Subtitle = L.T("Sambungkan charger");
                 a.Value = pct / 100.0;
                 a.RightText = $"{pct}%";
                 a.Accent = Palette.Orange;
@@ -162,8 +162,8 @@ public sealed class BatteryService : IslandService
             {
                 a.Kind = ActivityKind.Level;
                 a.Glyph = Glyphs.Battery10;
-                a.Title = "Baterai penuh";
-                a.Subtitle = "Charger boleh dicabut";
+                a.Title = L.T("Baterai penuh");
+                a.Subtitle = L.T("Charger boleh dicabut");
                 a.Value = 1;
                 a.RightText = "100%";
                 a.Accent = Palette.Green;
@@ -184,8 +184,8 @@ public sealed class BatteryService : IslandService
                 a.Source = Name;
                 a.Kind = ActivityKind.Level;
                 a.Glyph = GlyphFor(pct, false);
-                a.Title = "Baterai kritis";
-                a.Subtitle = "Segera sambungkan charger";
+                a.Title = L.T("Baterai kritis");
+                a.Subtitle = L.T("Segera sambungkan charger");
                 a.Value = pct / 100.0;
                 a.RightText = $"{pct}%";
                 a.Accent = Palette.Red;
@@ -307,10 +307,10 @@ public sealed class AudioService : IslandService, IMMNotificationClient, IAudioE
         {
             a.Kind = ActivityKind.Level;
             a.Glyph = glyph;
-            a.Title = "Volume";
+            a.Title = L.T("Volume");
             a.Subtitle = null;
             a.Value = Muted ? 0 : v;
-            a.RightText = Muted ? "Senyap" : Fmt.Percent(v);
+            a.RightText = Muted ? L.T("Senyap") : Fmt.Percent(v);
             a.Accent = Muted ? Palette.Gray : Palette.White;
         }, Math.Max(1.5, Settings.TransientSeconds - 1));
     }
@@ -344,7 +344,7 @@ public sealed class AudioService : IslandService, IMMNotificationClient, IAudioE
                     {
                         a.Kind = ActivityKind.Generic;
                         a.Glyph = Glyphs.Headphone;
-                        a.Title = "Output audio";
+                        a.Title = L.T("Output audio");
                         a.Subtitle = DeviceName;
                         a.RightText = null;
                         a.Accent = Palette.Teal;
@@ -487,7 +487,7 @@ public sealed class BrightnessService : IslandService
         {
             a.Kind = ActivityKind.Level;
             a.Glyph = Glyphs.Brightness;
-            a.Title = "Kecerahan";
+            a.Title = L.T("Kecerahan");
             a.Subtitle = null;
             a.Value = value / 100.0;
             a.RightText = $"{value}%";
@@ -514,7 +514,7 @@ public sealed class ConnectivityService : IslandService
     public override string Name => "Wi-Fi";
     public override bool IsEnabledInSettings(FeatureToggles f) => f.Wifi;
 
-    private string _summary = "Memeriksa jaringan…";
+    private string _summary = L.T("Memeriksa jaringan…");
     public string Summary { get => _summary; private set => SetProperty(ref _summary, value); }
 
     private string _glyph = Glyphs.Globe;
@@ -532,7 +532,7 @@ public sealed class ConnectivityService : IslandService
     {
         NetworkChange.NetworkAddressChanged -= OnNetworkChanged;
         NetworkChange.NetworkAvailabilityChanged -= OnAvailabilityChanged;
-        Summary = "Pemantauan jaringan nonaktif";
+        Summary = L.T("Pemantauan jaringan nonaktif");
         Glyph = Glyphs.Globe;
         lock (_gate)
         {
@@ -645,8 +645,8 @@ public sealed class ConnectivityService : IslandService
     {
         if (!IsRunning) return;
 
-        Summary = now.WifiUp ? $"Wi-Fi: {now.WifiName}" : now.LanUp ? $"LAN: {now.LanName}" : "Tidak tersambung";
-        if (!now.Internet && (now.WifiUp || now.LanUp)) Summary += " (tanpa internet)";
+        Summary = now.WifiUp ? L.F("Wi-Fi: {0}", now.WifiName) : now.LanUp ? L.F("LAN: {0}", now.LanName) : L.T("Tidak tersambung");
+        if (!now.Internet && (now.WifiUp || now.LanUp)) Summary += L.T(" (tanpa internet)");
         Glyph = now.WifiUp ? Glyphs.Wifi : now.LanUp ? Glyphs.Ethernet : Glyphs.Warning;
 
         var prev = _last;
@@ -654,16 +654,16 @@ public sealed class ConnectivityService : IslandService
         if (prev == null) return;
 
         if (!prev.WifiUp && now.WifiUp)
-            Notify("Wi-Fi tersambung", now.WifiName, Glyphs.Wifi, Palette.Blue);
+            Notify(L.T("Wi-Fi tersambung"), now.WifiName, Glyphs.Wifi, Palette.Accent);
         else if (prev.WifiUp && !now.WifiUp)
-            Notify("Wi-Fi terputus", prev.WifiName, Glyphs.Wifi, Palette.Orange);
+            Notify(L.T("Wi-Fi terputus"), prev.WifiName, Glyphs.Wifi, Palette.Orange);
         else if (now.WifiUp && prev.WifiName != now.WifiName && !string.IsNullOrEmpty(now.WifiName))
-            Notify("Pindah Wi-Fi", now.WifiName, Glyphs.Wifi, Palette.Blue);
+            Notify(L.T("Pindah Wi-Fi"), now.WifiName, Glyphs.Wifi, Palette.Accent);
 
         if (!prev.LanUp && now.LanUp)
-            Notify("Kabel LAN tersambung", now.LanName, Glyphs.Ethernet, Palette.Blue);
+            Notify(L.T("Kabel LAN tersambung"), now.LanName, Glyphs.Ethernet, Palette.Accent);
         else if (prev.LanUp && !now.LanUp)
-            Notify("Kabel LAN terputus", prev.LanName, Glyphs.Ethernet, Palette.Orange);
+            Notify(L.T("Kabel LAN terputus"), prev.LanName, Glyphs.Ethernet, Palette.Orange);
 
         if (!now.Internet && (now.WifiUp || now.LanUp))
         {
@@ -671,12 +671,12 @@ public sealed class ConnectivityService : IslandService
             if (_internetLossCount >= 2 && !_lossShown && !Ctx.InNetworkGrace)
             {
                 _lossShown = true;
-                Notify("Tidak ada akses internet", now.WifiUp ? now.WifiName : now.LanName, Glyphs.Warning, Palette.Orange, 6);
+                Notify(L.T("Tidak ada akses internet"), now.WifiUp ? now.WifiName : now.LanName, Glyphs.Warning, Palette.Orange, 6);
             }
         }
         else if (now.Internet)
         {
-            if (_lossShown) Notify("Internet tersambung kembali", now.WifiUp ? now.WifiName : now.LanName, Glyphs.Globe, Palette.Green);
+            if (_lossShown) Notify(L.T("Internet tersambung kembali"), now.WifiUp ? now.WifiName : now.LanName, Glyphs.Globe, Palette.Green);
             _internetLossCount = 0;
             _lossShown = false;
         }
@@ -757,7 +757,7 @@ public sealed class BluetoothService : IslandService
             do
             {
                 if (info.fConnected != 0)
-                    result[info.Address] = string.IsNullOrWhiteSpace(info.szName) ? "Perangkat Bluetooth" : info.szName.Trim();
+                    result[info.Address] = string.IsNullOrWhiteSpace(info.szName) ? L.T("Perangkat Bluetooth") : info.szName.Trim();
                 info = new Bluetooth.BLUETOOTH_DEVICE_INFO { dwSize = (uint)Marshal.SizeOf<Bluetooth.BLUETOOTH_DEVICE_INFO>(), szName = "" };
             } while (guard++ < 256 && Bluetooth.BluetoothFindNextDevice(find, ref info));
         }
@@ -771,7 +771,7 @@ public sealed class BluetoothService : IslandService
     private void Apply(Dictionary<ulong, string> now)
     {
         if (!IsRunning) return;
-        Connected = now.Count == 0 ? "Tidak ada perangkat tersambung" : string.Join(", ", now.Values);
+        Connected = now.Count == 0 ? L.T("Tidak ada perangkat tersambung") : string.Join(", ", now.Values);
         var prev = _last;
         _last = now;
         if (prev == null) return;
@@ -781,10 +781,10 @@ public sealed class BluetoothService : IslandService
             {
                 a.Kind = ActivityKind.Generic;
                 a.Glyph = Glyphs.Bluetooth;
-                a.Title = "Bluetooth tersambung";
+                a.Title = L.T("Bluetooth tersambung");
                 a.Subtitle = kv.Value;
                 a.RightText = null;
-                a.Accent = Palette.Blue;
+                a.Accent = Palette.Accent;
             });
 
         foreach (var kv in prev.Where(kv => !now.ContainsKey(kv.Key)))
@@ -792,7 +792,7 @@ public sealed class BluetoothService : IslandService
             {
                 a.Kind = ActivityKind.Generic;
                 a.Glyph = Glyphs.Bluetooth;
-                a.Title = "Bluetooth terputus";
+                a.Title = L.T("Bluetooth terputus");
                 a.Subtitle = kv.Value;
                 a.RightText = null;
                 a.Accent = Palette.Gray;
@@ -874,7 +874,7 @@ public sealed class UsbService : IslandService
                        ?? CfgMgr.GetString(id, CfgMgr.DeviceDesc);
                 if (name != null) _names[id] = name;
             }
-            name ??= "Perangkat USB";
+            name ??= L.T("Perangkat USB");
             if (name.Contains("hub", StringComparison.OrdinalIgnoreCase)) return false;
             _pendingDevices.Add((arrived, name));
         }
@@ -906,7 +906,7 @@ public sealed class UsbService : IslandService
         return s.Replace('#', '\\');
     }
 
-    private static readonly string[] GenericNames = { "usb mass storage device", "usb composite device", "usb input device", "perangkat usb", "usb attached scsi" };
+    private static readonly string[] GenericNames = { "usb mass storage device", "usb composite device", "usb input device", "perangkat usb", "usb device", "usb attached scsi" };
 
     private void Flush()
     {
@@ -926,7 +926,7 @@ public sealed class UsbService : IslandService
         if (arrivedVolumes.Count > 0)
         {
             char letter = arrivedVolumes[0];
-            string label = "Flashdisk", size = "";
+            string label = L.T("Flashdisk"), size = "";
             try
             {
                 var di = new DriveInfo(letter + ":\\");
@@ -941,9 +941,9 @@ public sealed class UsbService : IslandService
             {
                 a.Kind = ActivityKind.Generic;
                 a.Glyph = Glyphs.Usb;
-                a.Title = "Flashdisk terpasang";
+                a.Title = L.T("Flashdisk terpasang");
                 a.Subtitle = $"{label} ({letter}:){size}";
-                a.RightText = "Buka";
+                a.RightText = L.T("Buka");
                 a.Accent = Palette.Teal;
                 a.Clicked = () => OpenDrive(letter);
             }, Math.Max(4, Settings.TransientSeconds));
@@ -956,7 +956,7 @@ public sealed class UsbService : IslandService
             {
                 a.Kind = ActivityKind.Generic;
                 a.Glyph = Glyphs.Usb;
-                a.Title = "Flashdisk dilepas";
+                a.Title = L.T("Flashdisk dilepas");
                 a.Subtitle = string.Join(", ", removedVolumes.Select(l => l + ":"));
                 a.RightText = null;
                 a.Accent = Palette.Gray;
@@ -971,7 +971,7 @@ public sealed class UsbService : IslandService
             {
                 a.Kind = ActivityKind.Generic;
                 a.Glyph = Glyphs.Usb;
-                a.Title = "USB tersambung";
+                a.Title = L.T("USB tersambung");
                 a.Subtitle = arrivedDevices.Count > 1 ? $"{Specific(arrivedDevices)} +{arrivedDevices.Count - 1}" : Specific(arrivedDevices);
                 a.RightText = null;
                 a.Accent = Palette.Teal;
@@ -984,7 +984,7 @@ public sealed class UsbService : IslandService
             {
                 a.Kind = ActivityKind.Generic;
                 a.Glyph = Glyphs.Usb;
-                a.Title = "USB dilepas";
+                a.Title = L.T("USB dilepas");
                 a.Subtitle = Specific(removedDevices);
                 a.RightText = null;
                 a.Accent = Palette.Gray;
@@ -1055,7 +1055,7 @@ public sealed class LockKeysService : IslandService
             a.Kind = ActivityKind.Generic;
             a.Glyph = on ? Glyphs.Lock : Glyphs.Keyboard;
             a.Title = key;
-            a.Subtitle = on ? "Aktif" : "Mati";
+            a.Subtitle = on ? L.T("Aktif") : L.T("Mati");
             a.RightText = on ? "ON" : "OFF";
             a.Accent = on ? Palette.Green : Palette.Gray;
         }, Math.Max(1.5, Settings.TransientSeconds - 1));

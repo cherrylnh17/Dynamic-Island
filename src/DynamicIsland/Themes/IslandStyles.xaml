@@ -23,20 +23,29 @@
     <SolidColorBrush x:Key="IslandCardHover" Color="#24FFFFFF" />
     <SolidColorBrush x:Key="IslandDivider" Color="#1FFFFFFF" />
     <SolidColorBrush x:Key="AccentBrush" Color="#FF0A84FF" />
+    <SolidColorBrush x:Key="IslandTrack" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="IslandThumb" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="IslandDropBg" Color="#0DFFFFFF" />
+    <SolidColorBrush x:Key="IslandBorder" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="IslandTooltipBg" Color="#F2202022" />
+    <!-- Status colors, adjusted by Theme.Apply for contrast on light islands -->
+    <SolidColorBrush x:Key="StatusGreen" Color="#FF30D158" />
+    <SolidColorBrush x:Key="StatusOrange" Color="#FFFF9F0A" />
+    <SolidColorBrush x:Key="StatusBlue" Color="#FF0A84FF" />
 
     <!-- ===================================================== text -->
     <Style x:Key="IslandTitle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource IslandText}" />
+        <Setter Property="Foreground" Value="{DynamicResource IslandText}" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
 
     <Style x:Key="IslandSub" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
         <Setter Property="FontSize" Value="11.5" />
-        <Setter Property="Foreground" Value="{StaticResource IslandSubtext}" />
+        <Setter Property="Foreground" Value="{DynamicResource IslandSubtext}" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
 
@@ -44,21 +53,21 @@
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
         <Setter Property="FontSize" Value="11" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource IslandFaint}" />
+        <Setter Property="Foreground" Value="{DynamicResource IslandFaint}" />
         <Setter Property="Margin" Value="2,0,0,6" />
     </Style>
 
     <Style x:Key="Glyph" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
         <Setter Property="FontSize" Value="14" />
-        <Setter Property="Foreground" Value="{StaticResource IslandText}" />
+        <Setter Property="Foreground" Value="{DynamicResource IslandText}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
 
     <!-- ===================================================== buttons -->
     <Style x:Key="IconButton" TargetType="Button">
-        <Setter Property="Foreground" Value="{StaticResource IslandText}" />
+        <Setter Property="Foreground" Value="{DynamicResource IslandText}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Width" Value="30" />
         <Setter Property="Height" Value="30" />
@@ -74,7 +83,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource IslandCardHover}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource IslandCardHover}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Bd" Property="Opacity" Value="0.7" />
@@ -95,8 +104,8 @@
     </Style>
 
     <Style x:Key="PillButton" TargetType="Button">
-        <Setter Property="Foreground" Value="{StaticResource IslandText}" />
-        <Setter Property="Background" Value="{StaticResource IslandCard}" />
+        <Setter Property="Foreground" Value="{DynamicResource IslandText}" />
+        <Setter Property="Background" Value="{DynamicResource IslandCard}" />
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Padding" Value="12,5" />
@@ -111,7 +120,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource IslandCardHover}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource IslandCardHover}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Bd" Property="Opacity" Value="0.7" />
@@ -123,7 +132,7 @@
     </Style>
 
     <Style x:Key="TabButton" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{StaticResource IslandSubtext}" />
+        <Setter Property="Foreground" Value="{DynamicResource IslandSubtext}" />
         <Setter Property="Width" Value="34" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="0,0,2,0" />
@@ -140,11 +149,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource IslandCard}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource IslandCard}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource IslandCardHover}" />
-                            <Setter Property="Foreground" Value="{StaticResource IslandText}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource IslandCardHover}" />
+                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -158,7 +167,7 @@
         <Setter Property="Minimum" Value="0" />
         <Setter Property="Maximum" Value="1" />
         <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-        <Setter Property="Background" Value="#26FFFFFF" />
+        <Setter Property="Background" Value="{DynamicResource IslandTrack}" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
@@ -174,7 +183,7 @@
 
     <!-- ===================================================== cards & lists -->
     <Style x:Key="Card" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource IslandCard}" />
+        <Setter Property="Background" Value="{DynamicResource IslandCard}" />
         <Setter Property="CornerRadius" Value="16" />
         <Setter Property="Padding" Value="12,10" />
     </Style>
@@ -187,12 +196,12 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="Bd" Background="{StaticResource IslandCard}" CornerRadius="12" Padding="10,7">
+                    <Border x:Name="Bd" Background="{DynamicResource IslandCard}" CornerRadius="12" Padding="10,7">
                         <ContentPresenter />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource IslandCardHover}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource IslandCardHover}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -216,7 +225,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border CornerRadius="3" Background="#40FFFFFF" />
+                    <Border CornerRadius="3" Background="{DynamicResource IslandThumb}" />
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

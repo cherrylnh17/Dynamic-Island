@@ -1,5 +1,11 @@
 name: Build
 
+# Push to main  -> test + build (download the exe from the run's "Artifacts").
+# Push a tag v* -> the same, plus a GitHub Release with the files the in-app updater needs:
+#   DynamicIsland.exe, DynamicIsland.exe.sha256 and DynamicIsland-win-x64.zip
+#   (keep these names: the updater looks for them).
+# Tags with a dash (v1.2.0-beta.1) are published as pre-releases.
+
 on:
   push:
     branches: [ main, master ]
@@ -20,29 +26,66 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Uji logika (prioritas, pengingat, MikroTik, cek situs)
+      - name: Versi dari tag / version from tag
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $v = "${{ github.ref_name }}" -replace '^[vV]', ''
+          } else {
+            $xml = [xml](Get-Content src/DynamicIsland/DynamicIsland.csproj)
+            $v = ($xml.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+          }
+          if ($v -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.\-]+)?$') { throw "Tag tidak valid: '$v' (contoh: v1.2.0 atau v1.2.0-beta.1)" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "prerelease=$(if ($v.Contains('-')) { 'true' } else { 'false' })" >> $env:GITHUB_OUTPUT
+          Write-Host "Versi: $v"
+
+      - name: Cek terjemahan / translations
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python tools/i18n_check.py
+
+      - name: Uji logika / logic tests
         run: dotnet run --project tests/LogicTests -c Release
 
-      - name: Publish satu file exe (self-contained, tanpa perlu install .NET)
+      - name: Publish satu file exe / single-file exe
         run: >
           dotnet publish src/DynamicIsland/DynamicIsland.csproj -c Release -r win-x64
           --self-contained true
           -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
           -p:EnableCompressionInSingleFile=true
+          -p:Version=${{ steps.ver.outputs.version }}
+          -p:UpdateRepository=${{ github.repository }}
           -o publish
 
-      - name: Zip
+      - name: Checksum & zip
         shell: pwsh
-        run: Compress-Archive -Path publish/DynamicIsland.exe, README.md, LICENSE -DestinationPath DynamicIsland-win-x64.zip
+        run: |
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item publish/DynamicIsland.exe release/DynamicIsland.exe
+          $hash = (Get-FileHash release/DynamicIsland.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          # sha256sum format, LF line ending
+          [IO.File]::WriteAllText("$PWD/release/DynamicIsland.exe.sha256", "$hash  DynamicIsland.exe`n")
+          Compress-Archive -Path release/DynamicIsland.exe, README.md, LICENSE -DestinationPath release/DynamicIsland-win-x64.zip
+          Get-ChildItem release | Format-Table Name, Length
+          Write-Host "SHA-256: $hash"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: DynamicIsland-win-x64
-          path: DynamicIsland-win-x64.zip
+          name: DynamicIsland-${{ steps.ver.outputs.version }}-win-x64
+          path: release/*
 
-      - name: Rilis (saat push tag v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Rilis / release (tag v*)
+        if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
-          files: DynamicIsland-win-x64.zip
+          name: v${{ steps.ver.outputs.version }}
+          prerelease: ${{ steps.ver.outputs.prerelease }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release/DynamicIsland.exe
+            release/DynamicIsland.exe.sha256
+            release/DynamicIsland-win-x64.zip

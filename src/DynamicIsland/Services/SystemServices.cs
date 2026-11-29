@@ -26,7 +26,7 @@ public sealed class MeterItem : ObservableObject
     private string _text = "";
     public string Text { get => _text; set => SetProperty(ref _text, value); }
 
-    private string _color = Palette.Blue;
+    private string _color = Palette.Accent;
     public string Color { get => _color; set => SetProperty(ref _color, value); }
 }
 
@@ -65,7 +65,7 @@ public sealed class SystemMonitorService : IslandService
     public ObservableCollection<MeterItem> Disks { get; } = new();
     public ObservableCollection<MeterItem> Temperatures { get; } = new();
 
-    private string _temperatureNote = "Membaca sensor…";
+    private string _temperatureNote = L.T("Membaca sensor…");
     public string TemperatureNote { get => _temperatureNote; private set => SetProperty(ref _temperatureNote, value); }
 
     private bool _hasGpu;
@@ -113,7 +113,7 @@ public sealed class SystemMonitorService : IslandService
                     if (d.DriveType != DriveType.Fixed || !d.IsReady || d.TotalSize <= 0) continue;
                     double used = 1 - (double)d.TotalFreeSpace / d.TotalSize;
                     var label = string.IsNullOrWhiteSpace(d.VolumeLabel) ? d.Name.TrimEnd('\\') : $"{d.Name.TrimEnd('\\')} {d.VolumeLabel}";
-                    disks.Add((label, used, $"{Fmt.Bytes(d.TotalFreeSpace)} kosong dari {Fmt.Bytes(d.TotalSize)}"));
+                    disks.Add((label, used, L.F("{0} kosong dari {1}", Fmt.Bytes(d.TotalFreeSpace), Fmt.Bytes(d.TotalSize))));
                 }
                 catch { /* not ready */ }
             }
@@ -140,7 +140,7 @@ public sealed class SystemMonitorService : IslandService
                 RamText = Fmt.Percent(used);
                 RamDetail = $"{Fmt.Bytes(mem.ullTotalPhys - mem.ullAvailPhys)} / {Fmt.Bytes(mem.ullTotalPhys)}";
             }
-            if (disks != null) Sync(Disks, disks.Select(d => (d.Name, d.Used, d.Text, d.Used > 0.9 ? Palette.Red : d.Used > 0.8 ? Palette.Orange : Palette.Blue)));
+            if (disks != null) Sync(Disks, disks.Select(d => (d.Name, d.Used, d.Text, d.Used > 0.9 ? Palette.Red : d.Used > 0.8 ? Palette.Orange : Palette.Accent)));
             if (temps != null) ApplyTemps(temps);
             if (gpuText != null)
             {
@@ -247,12 +247,12 @@ public sealed class SystemMonitorService : IslandService
                 for (int i = 0; i < count; i++)
                 {
                     var p = buf + i * stride;
-                    var name = Marshal.PtrToStringUni(Marshal.ReadIntPtr(p)) ?? $"Zona {i + 1}";
+                    var name = Marshal.PtrToStringUni(Marshal.ReadIntPtr(p)) ?? L.F("Zona {0}", i + 1);
                     uint status = (uint)Marshal.ReadInt32(p, IntPtr.Size);
                     double kelvin = BitConverter.Int64BitsToDouble(Marshal.ReadInt64(p, IntPtr.Size == 8 ? 16 : 8));
                     if (status > 1 || kelvin < 200 || kelvin > 420) continue;
                     var pretty = name.Replace(@"\_TZ.", "").Replace("_TZ.", "").Trim('\\', '.', ' ');
-                    result.Add(("Zona " + (pretty.Length > 0 ? pretty : (i + 1).ToString()), kelvin - 273.15));
+                    result.Add((L.T("Zona ") + (pretty.Length > 0 ? pretty : (i + 1).ToString()), kelvin - 273.15));
                 }
                 return result;
             }
@@ -313,7 +313,7 @@ public sealed class SystemMonitorService : IslandService
         Sync(Temperatures, temps.Select(t => (t.Name, Math.Clamp(t.C / 110.0, 0, 1), $"{t.C:0}°C",
             t.C >= warn ? Palette.Red : t.C >= warn - 15 ? Palette.Orange : Palette.Green)));
         TemperatureNote = temps.Count == 0 && !HasGpu
-            ? "Sensor suhu tidak tersedia di PC ini (Windows hanya membuka zona termal ACPI)."
+            ? L.T("Sensor suhu tidak tersedia di PC ini (Windows hanya membuka zona termal ACPI).")
             : "";
         if (temps.Count == 0) { Activities.Remove("system.temp"); return; }
 
@@ -327,7 +327,7 @@ public sealed class SystemMonitorService : IslandService
                 a.Source = Name;
                 a.Kind = ActivityKind.Level;
                 a.Glyph = Glyphs.Temperature;
-                a.Title = "Suhu tinggi";
+                a.Title = L.T("Suhu tinggi");
                 a.Subtitle = max.Name;
                 a.Value = Math.Clamp(max.C / 110.0, 0, 1);
                 a.RightText = $"{max.C:0}°C";
@@ -354,7 +354,7 @@ public sealed class SystemMonitorService : IslandService
                 a.Source = Name;
                 a.Kind = ActivityKind.Level;
                 a.Glyph = Glyphs.Temperature;
-                a.Title = "Suhu GPU tinggi";
+                a.Title = L.T("Suhu GPU tinggi");
                 a.Subtitle = _gpuName;
                 a.Value = Math.Clamp(temp / 110.0, 0, 1);
                 a.RightText = $"{temp:0}°C";
@@ -471,8 +471,8 @@ public sealed class PrivacyService : IslandService
         if (!IsRunning) return;
         MicInUse = mic.Count > 0;
         CamInUse = cam.Count > 0;
-        MicApps = mic.Count > 0 ? string.Join(", ", mic) : "Tidak dipakai";
-        CamApps = cam.Count > 0 ? string.Join(", ", cam) : "Tidak dipakai";
+        MicApps = mic.Count > 0 ? string.Join(", ", mic) : L.T("Tidak dipakai");
+        CamApps = cam.Count > 0 ? string.Join(", ", cam) : L.T("Tidak dipakai");
 
         if (cam.Count > 0)
             Activities.Show("privacy.cam", ActivityLevel.Ongoing, a =>
@@ -480,7 +480,7 @@ public sealed class PrivacyService : IslandService
                 a.Source = Name;
                 a.Kind = ActivityKind.Generic;
                 a.Glyph = Glyphs.Camera;
-                a.Title = "Kamera aktif";
+                a.Title = L.T("Kamera aktif");
                 a.Subtitle = string.Join(", ", cam);
                 a.RightText = null;
                 a.Accent = Palette.Green;
@@ -493,7 +493,7 @@ public sealed class PrivacyService : IslandService
                 a.Source = Name;
                 a.Kind = ActivityKind.Generic;
                 a.Glyph = Glyphs.Microphone;
-                a.Title = "Mikrofon aktif";
+                a.Title = L.T("Mikrofon aktif");
                 a.Subtitle = string.Join(", ", mic);
                 a.RightText = null;
                 a.Accent = Palette.Orange;
@@ -586,7 +586,7 @@ public sealed class NotificationService : IslandService
             if (_errors++ == 0)
             {
                 Log.Info("Database notifikasi Windows tidak ditemukan: " + _dbPath);
-                Ui.Post(() => Status = "Database notifikasi Windows tidak ditemukan.");
+                Ui.Post(() => Status = L.T("Database notifikasi Windows tidak ditemukan."));
             }
             return;
         }
@@ -626,7 +626,7 @@ public sealed class NotificationService : IslandService
             {
                 _broken = true;
                 Log.Warn("Notifikasi: fitur dinonaktifkan sementara karena database tidak bisa dibaca.");
-                Ui.Post(() => Status = "Notifikasi Windows tidak bisa dibaca di PC ini.");
+                Ui.Post(() => Status = L.T("Notifikasi Windows tidak bisa dibaca di PC ini."));
             }
         }
     }
@@ -744,7 +744,7 @@ public sealed class NotificationService : IslandService
             a.Glyph = Glyphs.Notification;
             a.Image = null;
             a.Title = hide ? latest.App : $"{latest.App} • {latest.Title}";
-            a.Subtitle = hide ? "Notifikasi baru" : (string.IsNullOrWhiteSpace(latest.Body) ? latest.Title : latest.Body);
+            a.Subtitle = hide ? L.T("Notifikasi baru") : (string.IsNullOrWhiteSpace(latest.Body) ? latest.Title : latest.Body);
             a.RightText = items.Count > 1 ? $"+{items.Count - 1}" : null;
             a.Accent = Palette.Indigo;
             a.Clicked = () => Ctx.OpenPanel?.Invoke("home");

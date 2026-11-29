@@ -46,7 +46,7 @@ public sealed class PingItem : ObservableObject
 
     public string StatusColor => HealthColors.For(Status);
 
-    private string _detail = "Menunggu…";
+    private string _detail = L.T("Menunggu…");
     public string Detail { get => _detail; set => SetProperty(ref _detail, value); }
 
     internal int Failures;
@@ -142,8 +142,8 @@ public sealed class PingService : IslandService
                     {
                         a.Kind = ActivityKind.Generic;
                         a.Glyph = Glyphs.Network;
-                        a.Title = "Kembali online";
-                        a.Subtitle = $"{item.Name} • mati {Fmt.Duration(down)}";
+                        a.Title = L.T("Kembali online");
+                        a.Subtitle = L.F("{0} • mati {1}", item.Name, Fmt.Duration(down));
                         a.RightText = $"{r.Ms} ms";
                         a.Accent = Palette.Green;
                     }, 5);
@@ -176,8 +176,8 @@ public sealed class PingService : IslandService
     private static string PrettyError(string e) => e switch
     {
         "TimedOut" => "Timeout",
-        "DestinationHostUnreachable" => "Host tidak terjangkau",
-        "DestinationNetworkUnreachable" => "Jaringan tidak terjangkau",
+        "DestinationHostUnreachable" => L.T("Host tidak terjangkau"),
+        "DestinationNetworkUnreachable" => L.T("Jaringan tidak terjangkau"),
         _ => e.Length > 40 ? e.Substring(0, 40) + "…" : e,
     };
 
@@ -194,7 +194,7 @@ public sealed class PingService : IslandService
             a.Source = Name;
             a.Kind = ActivityKind.Generic;
             a.Glyph = Glyphs.Network;
-            a.Title = down.Count == 1 ? "Perangkat tidak merespons" : $"{down.Count} perangkat down";
+            a.Title = down.Count == 1 ? L.T("Perangkat tidak merespons") : L.P("{0} perangkat down", down.Count);
             a.Subtitle = string.Join(", ", down.Select(d => down.Count == 1 ? $"{d.Name} ({d.Host})" : d.Name));
             a.RightText = null;
             a.Accent = Palette.Red;
@@ -325,7 +325,7 @@ public sealed class SiteItem : ObservableObject
 
     public string StatusColor => HealthColors.For(Status);
 
-    private string _detail = "Menunggu…";
+    private string _detail = L.T("Menunggu…");
     public string Detail { get => _detail; set => SetProperty(ref _detail, value); }
 
     private string _sslText = "";
@@ -413,8 +413,8 @@ public sealed class WebsiteService : IslandService
                     {
                         a.Kind = ActivityKind.Generic;
                         a.Glyph = Glyphs.Globe;
-                        a.Title = "Situs kembali normal";
-                        a.Subtitle = $"{item.Name} • mati {Fmt.Duration(down)}";
+                        a.Title = L.T("Situs kembali normal");
+                        a.Subtitle = L.F("{0} • mati {1}", item.Name, Fmt.Duration(down));
                         a.RightText = null;
                         a.Accent = Palette.Green;
                     }, 5);
@@ -444,7 +444,7 @@ public sealed class WebsiteService : IslandService
             if (r.CheckedSsl && r.CertNotAfterUtc.HasValue)
             {
                 int days = (int)Math.Floor((r.CertNotAfterUtc.Value - DateTime.UtcNow).TotalDays);
-                item.SslText = days < 0 ? "SSL kedaluwarsa" : $"SSL {days} hari";
+                item.SslText = days < 0 ? L.T("SSL kedaluwarsa") : L.P("SSL {0} hari", days);
                 bool problem = days < 0 || r.CertInvalid || days <= st.SslWarnDays;
                 string id = "site.ssl." + item.Key;
                 if (problem)
@@ -457,7 +457,7 @@ public sealed class WebsiteService : IslandService
                         a.Source = Name;
                         a.Kind = ActivityKind.Generic;
                         a.Glyph = Glyphs.Shield;
-                        a.Title = days < 0 ? "Sertifikat SSL kedaluwarsa" : r.CertInvalid ? "Sertifikat SSL bermasalah" : $"SSL habis dalam {days} hari";
+                        a.Title = days < 0 ? L.T("Sertifikat SSL kedaluwarsa") : r.CertInvalid ? L.T("Sertifikat SSL bermasalah") : L.P("SSL habis dalam {0} hari", days);
                         a.Subtitle = item.Name + " • " + SiteProbe.HostOf(item.Url);
                         a.RightText = null;
                         a.Accent = bad ? Palette.Red : Palette.Orange;
@@ -493,7 +493,7 @@ public sealed class WebsiteService : IslandService
             a.Source = Name;
             a.Kind = ActivityKind.Generic;
             a.Glyph = Glyphs.Globe;
-            a.Title = down.Count == 1 ? "Situs tidak bisa diakses" : $"{down.Count} situs down";
+            a.Title = down.Count == 1 ? L.T("Situs tidak bisa diakses") : L.P("{0} situs down", down.Count);
             a.Subtitle = down.Count == 1 ? $"{down[0].Name} • {down[0].Detail}" : string.Join(", ", down.Select(d => d.Name));
             a.RightText = null;
             a.Accent = Palette.Red;
@@ -519,7 +519,7 @@ public sealed class RouterItem : ObservableObject
 
     public string StatusColor => HealthColors.For(Status);
 
-    private string _detail = "Menghubungkan…";
+    private string _detail = L.T("Menghubungkan…");
     public string Detail { get => _detail; set => SetProperty(ref _detail, value); }
 
     private double _cpu;
@@ -659,10 +659,10 @@ public sealed class MikroTikService : IslandService
             string err = ex switch
             {
                 MikroTikException m => m.Message,
-                SocketException s => s.SocketErrorCode == SocketError.ConnectionRefused ? "Port API ditolak (aktifkan /ip service api)" : "Tidak bisa terhubung",
+                SocketException s => s.SocketErrorCode == SocketError.ConnectionRefused ? L.T("Port API ditolak (aktifkan /ip service api)") : L.T("Tidak bisa terhubung"),
                 OperationCanceledException => "Timeout",
-                IOException => "Koneksi terputus",
-                System.Security.Authentication.AuthenticationException => "TLS gagal (cek sertifikat api-ssl)",
+                IOException => L.T("Koneksi terputus"),
+                System.Security.Authentication.AuthenticationException => L.T("TLS gagal (cek sertifikat api-ssl)"),
                 _ => ex.Message,
             };
             return new RouterReading(r.Id, false, err, auth, "", 0, 0, "", TimeSpan.Zero, "", "", null, 0, 0);
@@ -734,8 +734,8 @@ public sealed class MikroTikService : IslandService
                         a.Source = Name;
                         a.Kind = ActivityKind.Generic;
                         a.Glyph = Glyphs.Lock;
-                        a.Title = "Login MikroTik gagal";
-                        a.Subtitle = $"{item.Name} • cek username/password";
+                        a.Title = L.T("Login MikroTik gagal");
+                        a.Subtitle = L.F("{0} • cek username/password", item.Name);
                         a.RightText = null;
                         a.Accent = Palette.Orange;
                         a.Clicked = () => Ctx.OpenSettings?.Invoke("mikrotik");
@@ -750,7 +750,7 @@ public sealed class MikroTikService : IslandService
                         a.Source = Name;
                         a.Kind = ActivityKind.Generic;
                         a.Glyph = Glyphs.Server;
-                        a.Title = "Router tidak bisa dihubungi";
+                        a.Title = L.T("Router tidak bisa dihubungi");
                         a.Subtitle = $"{item.Name} • {rd.Error}";
                         a.RightText = null;
                         a.Accent = Palette.Red;
@@ -770,7 +770,7 @@ public sealed class MikroTikService : IslandService
                 {
                     a.Kind = ActivityKind.Generic;
                     a.Glyph = Glyphs.Server;
-                    a.Title = "Router kembali terhubung";
+                    a.Title = L.T("Router kembali terhubung");
                     a.Subtitle = item.Name;
                     a.RightText = null;
                     a.Accent = Palette.Green;
@@ -785,7 +785,7 @@ public sealed class MikroTikService : IslandService
             item.Ram = rd.Ram;
             item.CpuText = $"{rd.Cpu:0}%";
             item.RamText = Fmt.Percent(rd.Ram);
-            item.UptimeText = rd.Uptime > TimeSpan.Zero ? "Uptime " + Fmt.Duration(rd.Uptime) : "";
+            item.UptimeText = rd.Uptime > TimeSpan.Zero ? L.T("Uptime ") + Fmt.Duration(rd.Uptime) : "";
             item.TrafficText = (cfg.Interface ?? "").Trim().Length > 0
                 ? $"{cfg.Interface}: ↓ {Fmt.Bits(rd.Rx)}  ↑ {Fmt.Bits(rd.Tx)}" + (rd.IfRunning == false ? " (DOWN)" : "")
                 : "";
@@ -801,7 +801,7 @@ public sealed class MikroTikService : IslandService
                     a.Source = Name;
                     a.Kind = ActivityKind.Level;
                     a.Glyph = Glyphs.Processor;
-                    a.Title = "CPU router tinggi";
+                    a.Title = L.T("CPU router tinggi");
                     a.Subtitle = item.Name;
                     a.Value = rd.Cpu / 100.0;
                     a.RightText = $"{rd.Cpu:0}%";
@@ -824,7 +824,7 @@ public sealed class MikroTikService : IslandService
                     a.Source = Name;
                     a.Kind = ActivityKind.Generic;
                     a.Glyph = Glyphs.Ethernet;
-                    a.Title = $"Interface {cfg.Interface} down";
+                    a.Title = L.F("Interface {0} down", cfg.Interface);
                     a.Subtitle = item.Name;
                     a.RightText = null;
                     a.Accent = Palette.Red;
@@ -839,7 +839,7 @@ public sealed class MikroTikService : IslandService
                     {
                         a.Kind = ActivityKind.Generic;
                         a.Glyph = Glyphs.Ethernet;
-                        a.Title = $"Interface {cfg.Interface} kembali UP";
+                        a.Title = L.F("Interface {0} kembali UP", cfg.Interface);
                         a.Subtitle = item.Name;
                         a.RightText = null;
                         a.Accent = Palette.Green;
@@ -860,6 +860,6 @@ public sealed class MikroTikService : IslandService
         await c.ConnectAsync(r.Host.Trim(), r.Port, r.UseSsl, r.AllowInvalidCertificate, ct).ConfigureAwait(false);
         await c.LoginAsync(r.Username, password, ct).ConfigureAwait(false);
         var rd = await ReadAllAsync(c, r, ct).ConfigureAwait(false);
-        return $"Berhasil: {rd.Identity} • {rd.Board} • RouterOS {rd.Version} • CPU {rd.Cpu:0}%";
+        return L.F("Berhasil: {0} • {1} • RouterOS {2} • CPU {3:0}%", rd.Identity, rd.Board, rd.Version, rd.Cpu);
     }
 }

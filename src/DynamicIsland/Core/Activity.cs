@@ -67,7 +67,7 @@ public sealed class Activity : ObservableObject
     /// <summary>0..1 for Level/Timer kinds (bar or progress).</summary>
     public double? Value { get => _value; set => SetProperty(ref _value, value); }
 
-    private string _accent = Palette.Blue;
+    private string _accent = Palette.Accent;
     public string Accent { get => _accent; set => SetProperty(ref _accent, value); }
 
     private object? _image;

@@ -23,12 +23,14 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <NoWarn>$(NoWarn);WFO0003;CA1416</NoWarn>
 
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <!-- Release builds get the version from the git tag: dotnet publish -p:Version=1.2.0 -->
+    <Version>1.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- GitHub repository checked for updates. Forks: the release workflow passes their own owner/repo. -->
+    <UpdateRepository Condition="'$(UpdateRepository)' == ''">cherrylnh17/Dynamic-Island</UpdateRepository>
     <Product>Dynamic Island for Windows</Product>
     <AssemblyTitle>Dynamic Island for Windows</AssemblyTitle>
-    <Description>Pulau notifikasi bergaya Dynamic Island untuk Windows 10/11.</Description>
+    <Description>A Dynamic Island-style notification pill for Windows 10/11.</Description>
     <Company>DevLohYa</Company>
     <Authors>DevLohYa</Authors>
     <Copyright>Copyright (c) 2026 DevLohYa</Copyright>
@@ -38,6 +40,8 @@
   <ItemGroup>
     <Resource Include="Assets\island.ico" />
     <EmbeddedResource Include="Assets\island.ico" LogicalName="DynamicIsland.island.ico" />
+    <EmbeddedResource Include="Languages\*.json" LogicalName="DynamicIsland.Languages.%(Filename)%(Extension)" />
+    <AssemblyMetadata Include="UpdateRepository" Value="$(UpdateRepository)" />
   </ItemGroup>
 
 </Project>

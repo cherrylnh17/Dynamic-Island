@@ -3,23 +3,24 @@ using System.Globalization;
 
 namespace DynamicIsland.Core;
 
-/// <summary>Formatting helpers (Indonesian style: decimal comma).</summary>
+/// <summary>Formatting helpers. Numbers and names follow the active language (see <see cref="Loc"/>).</summary>
 public static class Fmt
 {
-    private static readonly CultureInfo Id = CreateCulture();
+    // Comma-separated lists are translation keys, so a language file can rename days and months.
+    private static string[] Days => Split(L.T("Min,Sen,Sel,Rab,Kam,Jum,Sab"), 7);
+    private static string[] LongDays => Split(L.T("Minggu,Senin,Selasa,Rabu,Kamis,Jumat,Sabtu"), 7);
+    private static string[] Months => Split(L.T("Jan,Feb,Mar,Apr,Mei,Jun,Jul,Agu,Sep,Okt,Nov,Des"), 12);
 
-    private static readonly string[] Days = { "Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab" };
-    private static readonly string[] LongDays = { "Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu" };
-    private static readonly string[] Months = { "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des" };
-
-    private static CultureInfo CreateCulture()
+    private static string[] Split(string list, int count)
     {
-        try { return CultureInfo.GetCultureInfo("id-ID"); }
-        catch { return CultureInfo.InvariantCulture; }
+        var parts = list.Split(',');
+        if (parts.Length == count) return parts;
+        return count == 7 ? new[] { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" }
+                          : new[] { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
     }
 
     public static string Number(double value, int decimals = 1)
-        => value.ToString("N" + decimals, Id);
+        => value.ToString("N" + decimals, L.Culture);
 
     public static string Bytes(double bytes)
     {
@@ -52,14 +53,14 @@ public static class Fmt
             : $"{t.Minutes}:{t.Seconds:00}";
     }
 
-    /// <summary>Human duration: "2j 05m", "12m", "45d".</summary>
+    /// <summary>Human duration: "2j 05m", "12m", "45d" (Indonesian) / "2h 05m", "12m", "45s" (English).</summary>
     public static string Duration(TimeSpan t)
     {
         if (t < TimeSpan.Zero) t = TimeSpan.Zero;
-        if (t.TotalDays >= 1) return $"{(int)t.TotalDays}h {t.Hours}j";
-        if (t.TotalHours >= 1) return $"{(int)t.TotalHours}j {t.Minutes:00}m";
-        if (t.TotalMinutes >= 1) return $"{(int)t.TotalMinutes}m";
-        return $"{Math.Max(0, (int)t.TotalSeconds)}d";
+        if (t.TotalDays >= 1) return L.F("{0}h {1}j", (int)t.TotalDays, t.Hours);
+        if (t.TotalHours >= 1) return L.F("{0}j {1:00}m", (int)t.TotalHours, t.Minutes);
+        if (t.TotalMinutes >= 1) return L.F("{0}m", (int)t.TotalMinutes);
+        return L.F("{0}d", Math.Max(0, (int)t.TotalSeconds));
     }
 
     public static string Time(DateTime local, bool use24h)
@@ -67,26 +68,26 @@ public static class Fmt
                   : local.ToString("h:mm tt", CultureInfo.InvariantCulture);
 
     public static string ShortDate(DateTime local)
-        => $"{Days[(int)local.DayOfWeek]}, {local.Day} {Months[local.Month - 1]}";
+        => L.F("{0}, {1} {2}", Days[(int)local.DayOfWeek], local.Day, Months[local.Month - 1]);
 
     public static string DayName(DateTime local) => LongDays[(int)local.DayOfWeek];
 
     public static string FriendlyWhen(DateTime local, DateTime now, bool use24h)
     {
         var time = Time(local, use24h);
-        if (local.Date == now.Date) return "Hari ini " + time;
-        if (local.Date == now.Date.AddDays(1)) return "Besok " + time;
+        if (local.Date == now.Date) return L.T("Hari ini ") + time;
+        if (local.Date == now.Date.AddDays(1)) return L.T("Besok ") + time;
         if ((local.Date - now.Date).TotalDays < 7) return DayName(local) + " " + time;
-        return $"{local.Day} {Months[local.Month - 1]} {time}";
+        return L.F("{0} {1} {2}", local.Day, Months[local.Month - 1], time);
     }
 
     public static string Ago(DateTime local, DateTime now)
     {
         var d = now - local;
-        if (d.TotalSeconds < 60) return "baru saja";
-        if (d.TotalMinutes < 60) return $"{(int)d.TotalMinutes} mnt lalu";
-        if (d.TotalHours < 24) return $"{(int)d.TotalHours} jam lalu";
-        return $"{(int)d.TotalDays} hari lalu";
+        if (d.TotalSeconds < 60) return L.T("baru saja");
+        if (d.TotalMinutes < 60) return L.F("{0} mnt lalu", (int)d.TotalMinutes);
+        if (d.TotalHours < 24) return L.F("{0} jam lalu", (int)d.TotalHours);
+        return L.P("{0} hari lalu", (int)d.TotalDays);
     }
 
     public static string OneLine(string? text, int max = 140)

@@ -48,7 +48,7 @@ public static class ToastParser
     /// <summary>"Microsoft.WindowsStore_8wekyb3d8bbwe!App" → "WindowsStore"; "C:\...\Zoom.exe" → "Zoom".</summary>
     public static string PrettyAppName(string? appId)
     {
-        if (string.IsNullOrWhiteSpace(appId)) return "Aplikasi";
+        if (string.IsNullOrWhiteSpace(appId)) return L.T("Aplikasi");
         var s = appId.Trim();
 
         string? known = KnownName(s);
@@ -70,7 +70,7 @@ public static class ToastParser
         if (s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) s = s[..^4];
         known = KnownName(s);
         if (known != null) return known;
-        return s.Length == 0 ? "Aplikasi" : char.ToUpperInvariant(s[0]) + s.Substring(1);
+        return s.Length == 0 ? L.T("Aplikasi") : char.ToUpperInvariant(s[0]) + s.Substring(1);
     }
 
     private static string? KnownName(string s)
@@ -90,7 +90,7 @@ public static class ToastParser
         if (l.Contains("zunevideo")) return "Film & TV";
         if (l.Contains("vlc")) return "VLC";
         if (l == "microsoft.windows.explorer" || l.EndsWith("explorer")) return "Windows";
-        if (l.Contains("windows.defender") || l.Contains("securitycenter")) return "Keamanan Windows";
+        if (l.Contains("windows.defender") || l.Contains("securitycenter")) return L.T("Keamanan Windows");
         return null;
     }
 }

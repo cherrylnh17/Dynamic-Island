@@ -11,9 +11,13 @@ namespace DynamicIsland.Views;
 /// <summary>"#RRGGBB" → SolidColorBrush. Optional parameter = alpha 0..1 (e.g. "0.2").</summary>
 public sealed class HexToBrushConverter : IValueConverter
 {
+    /// <summary>Adjust the color for contrast with the island background (off for color pickers in Settings).</summary>
+    public bool Adapt { get; set; } = true;
+
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         var color = ImageHelper.ParseColor(value as string, Colors.White);
+        if (Adapt) color = Theme.Readable(color);
         if (parameter != null && double.TryParse(parameter.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var a))
             color.A = (byte)Math.Clamp(a * 255, 0, 255);
         var brush = new SolidColorBrush(color);
@@ -30,7 +34,7 @@ public sealed class ColorToBrushConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        var color = value is Color c ? c : Colors.White;
+        var color = Theme.Readable(value is Color c ? c : Colors.White);
         if (parameter != null && double.TryParse(parameter.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var a))
             color.A = (byte)Math.Clamp(a * 255, 0, 255);
         var brush = new SolidColorBrush(color);
@@ -115,4 +119,11 @@ public sealed class FractionToWidthConverter : IValueConverter
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => Binding.DoNothing;
+}
+
+public sealed class InvertBoolConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value is not true;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => value is not true;
 }

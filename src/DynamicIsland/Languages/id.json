@@ -1,0 +1,9 @@
+{
+  "language": {
+    "code": "id",
+    "name": "Bahasa Indonesia",
+    "culture": "id-ID"
+  },
+  "_note": "Bahasa sumber. Teks Indonesia ada langsung di kode, jadi file ini boleh kosong; isi hanya untuk mengganti teks tertentu.",
+  "strings": {}
+}

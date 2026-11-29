@@ -21,7 +21,13 @@
     <Compile Include="..\..\src\DynamicIsland\Core\RouterOsProtocol.cs" />
     <Compile Include="..\..\src\DynamicIsland\Core\Fft.cs" />
     <Compile Include="..\..\src\DynamicIsland\Core\ToastParser.cs" />
+    <Compile Include="..\..\src\DynamicIsland\Core\Loc.cs" />
+    <Compile Include="..\..\src\DynamicIsland\Core\UpdateLogic.cs" />
+    <Compile Include="..\..\src\DynamicIsland\Core\UpdateInstaller.cs" />
     <Compile Include="..\..\src\DynamicIsland\Services\MikroTikClient.cs" />
     <Compile Include="..\..\src\DynamicIsland\Services\SiteProbe.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\src\DynamicIsland\Languages\*.json" LogicalName="DynamicIsland.Languages.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

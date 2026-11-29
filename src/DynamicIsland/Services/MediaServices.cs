@@ -403,7 +403,7 @@ public sealed class MediaService : IslandService
         bool playing = s.Status == 4;
         bool firstOfTrack = s.KeyChanged;
         st.HasSession = true;
-        st.Title = string.IsNullOrEmpty(s.Title) ? "Tanpa judul" : s.Title;
+        st.Title = string.IsNullOrEmpty(s.Title) ? L.T("Tanpa judul") : s.Title;
         st.Artist = s.Artist;
         st.AppName = ToastParser.PrettyAppName(s.AppId);
         st.IsPlaying = playing;
@@ -454,7 +454,7 @@ public sealed class MediaService : IslandService
             a.Image = st.Art;
             a.Title = st.Title;
             a.Subtitle = string.IsNullOrEmpty(st.Artist) ? st.AppName : st.Artist;
-            a.RightText = playing ? null : "Jeda";
+            a.RightText = playing ? null : L.T("Jeda");
             a.Accent = accentHex;
             a.ShowVisualizer = playing && Settings.Features.Visualizer;
             a.Clicked = () => Ctx.OpenPanel?.Invoke("home");

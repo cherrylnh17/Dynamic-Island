@@ -3,151 +3,171 @@
 <h1 align="center">Dynamic Island for Windows</h1>
 
 <p align="center">
-Pulau notifikasi bergaya <i>Dynamic Island</i> untuk Windows 10 &amp; 11.<br>
-Musik, timer, baterai, jaringan, server MikroTik, situs/LMS, suhu, dan notifikasi, semuanya di satu pil kecil di atas layar.
+A <i>Dynamic Island</i>-style notification pill for Windows 10 &amp; 11.<br>
+Music, timers, battery, network, servers, websites, temperatures and notifications in one small pill at the top of your screen.
+</p>
+
+<p align="center">
+<a href="https://github.com/cherrylnh17/Dynamic-Island/releases/latest"><b>⬇ Download the latest version</b></a>
+&nbsp;·&nbsp; <a href="README.id.md">Bahasa Indonesia</a>
+&nbsp;·&nbsp; <a href="CHANGELOG.md">What's new</a>
 </p>
 
 ---
 
-## Fitur
+## Install
 
-| Kelompok | Fitur | Cara tampil |
+1. Download **`DynamicIsland.exe`** from the [latest release](https://github.com/cherrylnh17/Dynamic-Island/releases/latest).
+2. Put it in any folder you like (for example `Documents\DynamicIsland`) and double-click it. **Nothing to install**, .NET is included in the exe.
+3. If Windows shows **"Windows protected your PC"**, click **More info → Run anyway**. This happens because the exe is not code-signed yet. Tip: right-click the downloaded file → *Properties* → tick **Unblock** to skip the warning.
+
+Requires Windows 10 version 1809 or newer, or Windows 11, 64-bit. The island appears at the top centre of the screen and its icon sits in the system tray.
+
+**Updates are automatic.** Once a day the app checks GitHub Releases. When a new version is out the island tells you; one click downloads it, verifies its SHA-256 checksum and restarts the app. You can turn this off or opt into beta versions in *Settings → About & updates*.
+
+Coming from 1.0.0? That version has no updater yet, so download 1.1.0 once by hand; later versions arrive automatically. If an update ever fails to start, the previous version is still next to it as `DynamicIsland.exe.old`: delete `DynamicIsland.exe` and rename the `.old` file back.
+
+## Features
+
+| Group | Feature | Shown as |
 |---|---|---|
-| **Dasar** | Jam dan tanggal | Diam |
-| | Baterai & charger (dicabut/dicolok, lemah, penuh) | Sesaat · kritis = **darurat** |
-| | Volume, senyap, dan ganti perangkat audio | Sesaat |
-| | Kecerahan layar (laptop) | Sesaat |
-| | Bluetooth, Wi-Fi/LAN/internet, USB & flashdisk tersambung | Sesaat |
-| | Caps Lock / Num Lock | Sesaat |
-| **Media** | Judul, sampul album, play/pause/next (Spotify, YouTube di browser, Media Player, dll.) | Berlangsung |
-| | Visualizer audio (FFT dari output speaker) | Berlangsung |
-| **Produktivitas** | Timer, stopwatch, Pomodoro | Berlangsung |
-| | Pengingat & agenda 7 hari (sekali, harian, hari kerja, mingguan) | Sesaat |
-| | Riwayat clipboard (teks, gambar, file, bisa disematkan) | Panel |
-| | File tray: seret file ke pulau, seret keluar lagi | Panel |
-| | Peluncur aplikasi, folder, dan URL | Panel |
-| **Jaringan & server** | Ping perangkat up/down | **Darurat** |
-| | Kecepatan unggah/unduh | Panel |
-| | MikroTik: CPU, RAM, uptime, trafik interface, interface down | Panel / **darurat** |
-| | Cek situs, LMS, dan masa berlaku SSL | **Darurat** |
-| **Sistem** | CPU, RAM, disk, suhu (zona termal) & GPU NVIDIA | Panel · suhu = **darurat** |
-| | Indikator mikrofon/kamera sedang dipakai | Berlangsung |
-| **Lanjutan** | Notifikasi aplikasi lain (WhatsApp, Teams, Outlook, browser, dll.) | Sesaat |
+| **Basics** | Clock and date | Idle |
+| | Battery & charger (plugged/unplugged, low, full) | Brief · critical = **emergency** |
+| | Volume, mute and audio device changes | Brief |
+| | Screen brightness (laptops) | Brief |
+| | Bluetooth, Wi-Fi/LAN/internet, USB devices & drives | Brief |
+| | Caps Lock / Num Lock | Brief |
+| **Media** | Title, album art, play/pause/next (Spotify, YouTube in the browser, Media Player…) | Ongoing |
+| | Audio visualizer (FFT of the speaker output) | Ongoing |
+| **Productivity** | Timer, stopwatch, Pomodoro | Ongoing |
+| | Reminders & 7-day agenda (once, daily, weekdays, weekly) | Brief |
+| | Clipboard history (text, images, files, pinning) | Panel |
+| | File tray: drop files on the island, drag them out again | Panel |
+| | Launcher for apps, folders and URLs | Panel |
+| **Network & servers** | Ping devices up/down | **Emergency** |
+| | Upload/download speed | Panel |
+| | MikroTik: CPU, RAM, uptime, interface traffic, interface down | Panel / **emergency** |
+| | Website/LMS availability and SSL expiry | **Emergency** |
+| **System** | CPU, RAM, disks, temperature (thermal zones) & NVIDIA GPU | Panel · heat = **emergency** |
+| | Microphone/camera in use | Ongoing |
+| **Advanced** | Notifications from other apps (WhatsApp, Teams, Outlook, browsers…) | Brief |
+| **New in 1.1** | Automatic updates from GitHub | Brief |
+| | English & Indonesian, plus community languages | — |
+| | Dark, light or follow-Windows theme, accent colors | — |
 
-### Prioritas bertingkat
+### Tiered priority
 
-Pulau hanya satu, jadi setiap kejadian punya tingkat:
+There is only one island, so every event has a level:
 
-| Tingkat | Contoh | Perilaku |
+| Level | Examples | Behaviour |
 |---|---|---|
-| **Darurat** | Server down, baterai kritis, SSL hampir habis, suhu tinggi | Mengambil alih dengan cahaya berdenyut sampai ditutup. Setelah ditutup tetap ada titik merah kecil selama masalahnya belum selesai |
-| **Sesaat** | Charger dicabut, volume, USB, notifikasi | Muncul beberapa detik lalu hilang |
-| **Berlangsung** | Musik, timer, mikrofon aktif | Menetap selama masih aktif |
-| **Diam** | Jam | Tampil kalau tidak ada apa-apa |
+| **Emergency** | Server down, battery critical, SSL about to expire, overheating | Takes over with a pulsing glow until dismissed. After dismissing, a small red dot stays while the problem lasts |
+| **Brief** | Charger unplugged, volume, USB, notifications | Shows for a few seconds |
+| **Ongoing** | Music, timer, microphone in use | Stays while active |
+| **Idle** | Clock | Shown when nothing else is going on |
 
-Kalau tingkatnya sama, yang **terbaru** tampil di depan. Peringatan darurat yang berulang digabung ("3 perangkat down").
+Within the same level the **newest** wins. Repeated emergencies are grouped ("3 devices down").
 
-## Cara pakai
+## Using it
 
-- **Arahkan kursor** ke pulau untuk membuka panel. Bisa diganti jadi klik di Pengaturan.
-- **Klik** pulau untuk aksi cepat, misalnya membuka flashdisk atau panel musik.
-- **Klik kanan** pulau atau **klik dua kali** ikon tray untuk membuka **Pengaturan**.
-- **Seret file** ke pulau untuk menyimpannya di *File Tray*. Seret ke tab Aplikasi untuk menambah peluncur.
-- Ikon tray juga menyediakan **Jangan ganggu**, **Sembunyikan pulau**, dan **Keluar**.
+- **Hover** the island to open the panel (can be switched to click in Settings).
+- **Click** the island for the quick action (open the USB drive, the music panel…).
+- **Right-click** the island or **double-click** the tray icon to open **Settings**.
+- **Drop files** on the island to keep them in the *File tray*. Drop them on the Apps tab to add launcher entries.
+- The tray icon also has **Do not disturb**, **Hide island**, **Check for updates** and **Exit**.
 
-## Pengaturan
+## Settings
 
-Semua bisa diubah lewat jendela Pengaturan:
+- **Language**: follow Windows, English or Bahasa Indonesia (more can be added, see below).
+- **Theme**: dark (classic black island), light, or follow Windows; optional custom background color, opacity, and an accent color (presets, custom hex, or the Windows accent color).
+- Turn **every feature** on or off. Features that are off don't run at all.
+- **When an app is full screen** (slideshows, videos, games): hide, emergencies only, or keep showing.
+- **Do not disturb**: off, emergencies only, or hide everything.
+- Position: floating or notch style, monitor, size, distance from the top, horizontal offset.
+- **Start with Windows** (no admin rights needed).
+- Lists of ping targets, websites/LMS, MikroTik routers, reminders and launcher items.
 
-- Nyalakan atau matikan **setiap fitur**. Fitur yang mati tidak berjalan sama sekali.
-- **Saat aplikasi layar penuh** (presentasi, video, game): sembunyikan, hanya darurat, atau tetap tampil.
-- **Jangan ganggu**: mati, hanya darurat, atau sembunyikan semua.
-- **Tampilan**: gaya pulau atau notch, monitor, ukuran, jarak dari atas, geser horizontal, warna latar, transparansi, dan warna aksen.
-- **Jalankan otomatis** saat Windows menyala (tanpa hak admin).
-- Daftar perangkat ping, situs/LMS, router MikroTik, pengingat, dan peluncur.
+Settings live in `%APPDATA%\DynamicIsland\settings.json` and logs in `%APPDATA%\DynamicIsland\logs\`, separate from the program, so updating or moving the exe keeps them.
 
-Pengaturan disimpan di `%APPDATA%\DynamicIsland\settings.json`, log ada di `%APPDATA%\DynamicIsland\logs\`. Keduanya terpisah dari folder program, jadi aman saat kode di-push ke GitHub.
+## MikroTik setup
 
-## Instalasi
-
-1. Unduh rilis terbaru, lalu ekstrak.
-2. Jalankan `DynamicIsland.exe`. Tidak perlu memasang .NET.
-3. Jika muncul **"Windows protected your PC"** (SmartScreen, karena exe belum ditandatangani), klik **More info → Run anyway**.
-
-Butuh Windows 10 versi 1809 atau lebih baru, atau Windows 11, 64-bit.
-
-## Menyiapkan MikroTik
-
-Fitur MikroTik memakai **RouterOS API** (port 8728) atau **API-SSL** (port 8729). Sebaiknya buat user khusus yang hanya bisa membaca:
+The MikroTik feature uses the **RouterOS API** (port 8728) or **API-SSL** (port 8729). A dedicated read-only user is recommended:
 
 ```routeros
 /ip service enable api
-/ip service set api address=192.168.88.0/24   # batasi ke jaringan admin
+/ip service set api address=192.168.88.0/24   # restrict to your admin network
 /user group add name=monitor policy=read,api
-/user add name=island group=monitor password=GANTI_PASSWORD
+/user add name=island group=monitor password=CHANGE_ME
 ```
 
-Lalu isi IP, user, password, dan interface (misalnya `ether1` untuk WAN) di **Pengaturan → MikroTik**, kemudian klik **Tes koneksi**. Password disimpan terenkripsi dengan Windows DPAPI.
+Then enter the IP, user, password and interface (e.g. `ether1` for WAN) in **Settings → MikroTik** and click **Test connection**. The password is stored encrypted with Windows DPAPI. Pre-6.43 login is supported too; API-SSL needs a certificate on the router.
 
-Login gaya lama (RouterOS < 6.43) juga didukung. Untuk API-SSL, router harus sudah punya sertifikat.
+## Translations
 
-## Build dari source
+The app ships with **English** and **Bahasa Indonesia**. Adding a language needs no programming:
 
-### Windows
+1. Copy [`src/DynamicIsland/Languages/en.json`](src/DynamicIsland/Languages/en.json) to `xx.json` (your language code, e.g. `fr.json`).
+2. Change the `language` block (code, name, culture such as `fr-FR`) and translate the **values** on the right. Keep `{0}`, `{1}` placeholders.
+3. Test it without building: put the file in `%APPDATA%\DynamicIsland\languages\` and choose it in Settings → General.
+4. Send a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Butuh [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+The keys (left side) are the original Indonesian texts. That's on purpose: the source code is written in Indonesian and each text is its own key.
+
+## Build from source
+
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
-.\build.ps1          # uji logika + buat satu file exe di artifacts\single\
-.\build.ps1 -Run     # build lalu jalankan
+.\build.ps1          # logic tests + single-file exe in artifacts\single\
+.\build.ps1 -Run     # build, then run
 ```
 
-Atau buka `DynamicIsland.sln` di Visual Studio versi terbaru (yang mendukung .NET 10) atau Rider.
-
-### GitHub Actions
-
-Setiap push menjalankan `.github/workflows/build.yml`: uji logika, publish satu file exe, lalu unggah artifact. Push tag `v1.0.0` akan membuat **Release** otomatis.
-
-### Linux / macOS (cross-build)
-
-Proyek bisa di-build di Linux (`EnableWindowsTargeting`). `tools/package-portable.sh` menghasilkan satu file `DynamicIsland.exe` self-contained (tidak perlu install .NET), sama seperti `build.ps1` di Windows.
-
-### Uji
+Or open `DynamicIsland.sln` in a recent Visual Studio (with .NET 10) or Rider.
 
 ```bash
-dotnet run --project tests/LogicTests -c Release
+dotnet run --project tests/LogicTests -c Release   # cross-platform tests
+python tools/i18n_check.py                          # every text has an English translation
 ```
 
-Uji ini mencakup prioritas bertingkat, jadwal pengingat, protokol MikroTik (dengan router tiruan), cek situs dan SSL (dengan server HTTPS lokal), FFT visualizer, parser notifikasi, dan penyimpanan pengaturan. Semuanya berjalan di Windows maupun Linux.
+The project also builds on Linux/macOS (`EnableWindowsTargeting`); `tools/package-portable.sh` produces the same single exe.
 
-## Catatan teknis
+### Releases (maintainers)
 
-- **Tanpa paket NuGet.** Semua akses Windows ditulis langsung: Core Audio/WASAPI (volume & visualizer), WinRT `GlobalSystemMediaTransportControls` (media), WMI (kecerahan), Network List Manager (Wi-Fi/LAN/internet), PDH (CPU & suhu), NVML (GPU NVIDIA), Bluetooth API, Config Manager (nama perangkat USB), DPAPI, dan `winsqlite3` bawaan Windows.
-- **Notifikasi aplikasi lain** dibaca dari database notifikasi Windows (`%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db`) secara **read-only**. Jika file sedang dikunci, aplikasi membaca salinannya.
-- **Suhu** diambil dari zona termal ACPI (tanpa driver tambahan). Banyak PC desktop tidak menyediakannya. GPU NVIDIA dibaca lewat NVML.
-- **Bluetooth** mendeteksi perangkat klasik (headset, speaker, kebanyakan mouse/keyboard). Perangkat Bluetooth LE murni belum terdeteksi.
-- **Kecerahan** hanya untuk layar laptop atau tablet (monitor eksternal tidak melapor lewat WMI).
-- Pulau adalah jendela transparan *always-on-top* yang tidak mencuri fokus. Area kosong di sekitarnya tembus klik.
+Push a tag and GitHub Actions does the rest:
 
-## Struktur proyek
+```bash
+git tag v1.2.0
+git push origin v1.2.0
+```
+
+The workflow takes the version from the tag, runs the checks, builds `DynamicIsland.exe`, writes `DynamicIsland.exe.sha256` and a zip, and publishes the release (tags with a dash, like `v1.2.0-beta.1`, become pre-releases). The in-app updater relies on those **file names**, so keep them. Edit the release text afterwards if you like; the app shows it as the release notes.
+
+Forks update from their own repository automatically, because the workflow builds with `-p:UpdateRepository=<owner>/<repo>`.
+
+## Technical notes
+
+- **No NuGet packages.** All Windows access is written directly: Core Audio/WASAPI (volume & visualizer), WinRT `GlobalSystemMediaTransportControls` (media), WMI (brightness), Network List Manager, PDH (CPU & temperature), NVML (NVIDIA GPU), Bluetooth API, Config Manager (USB names), DPAPI and Windows' built-in `winsqlite3`.
+- **Other apps' notifications** are read **read-only** from the Windows notification database (`%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db`).
+- **Temperatures** come from ACPI thermal zones (no extra driver). Many desktop PCs don't expose them. NVIDIA GPUs are read via NVML.
+- **Bluetooth** detects classic devices (headsets, speakers, most mice/keyboards); pure Bluetooth LE devices aren't detected yet.
+- **Brightness** works for laptop/tablet screens only (external monitors don't report via WMI).
+- **Updates** are downloaded over HTTPS from GitHub Releases and installed only when the SHA-256 matches the published checksum. The running exe is renamed to `DynamicIsland.exe.old`, the new one takes its place and the old copy is deleted on the next start.
+- The island is a transparent always-on-top window that never steals focus; the empty area around it is click-through.
+
+## Project layout
 
 ```
 src/DynamicIsland/
-  Core/        logika murni: prioritas aktivitas, pengaturan, jadwal, protokol RouterOS, FFT
-  Interop/     deklarasi Win32, COM, WinRT, PDH, Bluetooth, SQLite, NVML
-  Services/    satu kelas per fitur (baterai, media, ping, MikroTik, ...)
-  Views/       jendela pulau, pengaturan, dialog pengingat
-  Themes/      gaya visual pulau
-tests/LogicTests/  uji lintas platform
-tools/             skrip ikon, lint XAML, pemeriksa dependensi, paket portable
+  Core/        pure logic: activity priority, settings, schedules, RouterOS protocol, FFT, translations, versions
+  Interop/     Win32, COM, WinRT, PDH, Bluetooth, SQLite, NVML declarations
+  Services/    one class per feature (battery, media, ping, MikroTik, updates…)
+  Views/       island window, settings, reminder dialog, theme
+  Languages/   en.json, id.json (translations)
+  Themes/      island styles
+tests/LogicTests/  cross-platform tests
+tools/             icon script, XAML lint, translation check, dependency check, portable build
 ```
 
-## Lisensi
+## License
 
 MIT © 2026 DevLohYa
-
----
-
-### English summary
-
-A Dynamic Island-style notification pill for Windows 10/11 (WPF, .NET 10). It shows now playing with album art and an audio visualizer, timers, Pomodoro, reminders, clipboard history, a drag-and-drop file tray, an app launcher, battery, volume, brightness, Bluetooth, Wi-Fi and USB events, Caps/Num Lock, ping monitoring, network speed, MikroTik RouterOS stats, website and SSL checks, CPU/RAM/disk/temperature, mic/camera indicators, and other apps' notifications. Events use tiered priority (emergency > transient > ongoing > idle). Everything is configurable, including fullscreen behaviour, Do Not Disturb, style, monitor, size, colours and autostart. No NuGet dependencies. Run `build.ps1` on Windows or use the included GitHub Actions workflow to get a single self-contained exe.

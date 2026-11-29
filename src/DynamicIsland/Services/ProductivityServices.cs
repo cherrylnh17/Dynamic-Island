@@ -213,8 +213,8 @@ public sealed class TimerService : IslandService
             a.Source = Name;
             a.Kind = ActivityKind.Timer;
             a.Glyph = Glyphs.Timer;
-            a.Title = CountdownPaused ? "Timer dijeda" : "Timer";
-            a.Subtitle = $"{(int)_countdownTotal.TotalMinutes} menit";
+            a.Title = CountdownPaused ? L.T("Timer dijeda") : "Timer";
+            a.Subtitle = L.P("{0} menit", (int)_countdownTotal.TotalMinutes);
             a.RightText = CountdownText;
             a.Value = Math.Clamp(CountdownProgress, 0, 1);
             a.Accent = Palette.Orange;
@@ -232,8 +232,8 @@ public sealed class TimerService : IslandService
             a.Source = Name;
             a.Kind = ActivityKind.Generic;
             a.Glyph = Glyphs.Timer;
-            a.Title = "Timer selesai";
-            a.Subtitle = $"{minutes} menit sudah habis";
+            a.Title = L.T("Timer selesai");
+            a.Subtitle = L.P("{0} menit sudah habis", minutes);
             a.RightText = null;
             a.Accent = Palette.Orange;
             a.Dismissable = true;
@@ -285,7 +285,7 @@ public sealed class TimerService : IslandService
             a.Source = Name;
             a.Kind = ActivityKind.Timer;
             a.Glyph = Glyphs.Stopwatch;
-            a.Title = StopwatchRunning ? "Stopwatch" : "Stopwatch dijeda";
+            a.Title = StopwatchRunning ? "Stopwatch" : L.T("Stopwatch dijeda");
             a.Subtitle = null;
             a.RightText = StopwatchText;
             a.Value = null;
@@ -356,12 +356,12 @@ public sealed class TimerService : IslandService
             {
                 a.Kind = ActivityKind.Generic;
                 a.Glyph = Glyphs.Timer;
-                a.Title = next == PomodoroPhase.Focus ? "Kembali fokus" : "Waktunya istirahat";
+                a.Title = next == PomodoroPhase.Focus ? L.T("Kembali fokus") : L.T("Waktunya istirahat");
                 a.Subtitle = next switch
                 {
-                    PomodoroPhase.LongBreak => $"Istirahat panjang {p.LongBreakMinutes} menit",
-                    PomodoroPhase.ShortBreak => $"Istirahat {p.ShortBreakMinutes} menit",
-                    _ => $"Sesi {_pomodoroCycle} • {p.WorkMinutes} menit",
+                    PomodoroPhase.LongBreak => L.P("Istirahat panjang {0} menit", p.LongBreakMinutes),
+                    PomodoroPhase.ShortBreak => L.P("Istirahat {0} menit", p.ShortBreakMinutes),
+                    _ => L.P("Sesi {0} • {1} menit", p.WorkMinutes, _pomodoroCycle, p.WorkMinutes),
                 };
                 a.RightText = null;
                 a.Accent = next == PomodoroPhase.Focus ? Palette.Red : Palette.Green;
@@ -382,8 +382,8 @@ public sealed class TimerService : IslandService
         var p = Settings.Pomodoro;
         PomodoroText = Fmt.Clock(remaining + TimeSpan.FromMilliseconds(999));
         PomodoroLabel = Phase == PomodoroPhase.Focus
-            ? $"Fokus {(_pomodoroCycle - 1) % Math.Max(1, p.CyclesBeforeLongBreak) + 1}/{p.CyclesBeforeLongBreak}"
-            : Phase == PomodoroPhase.LongBreak ? "Istirahat panjang" : "Istirahat";
+            ? L.F("Fokus {0}/{1}", (_pomodoroCycle - 1) % Math.Max(1, p.CyclesBeforeLongBreak) + 1, p.CyclesBeforeLongBreak)
+            : Phase == PomodoroPhase.LongBreak ? L.T("Istirahat panjang") : L.T("Istirahat");
         double progress = 1 - remaining.TotalSeconds / Math.Max(1, _pomodoroTotal.TotalSeconds);
         Activities.Show("timer.pomodoro", ActivityLevel.Ongoing, a =>
         {
@@ -462,7 +462,7 @@ public sealed class ReminderService : IslandService
     {
         Settings.Reminders.Add(new Reminder
         {
-            Title = string.IsNullOrWhiteSpace(title) ? "Pengingat" : title.Trim(),
+            Title = string.IsNullOrWhiteSpace(title) ? L.T("Pengingat") : title.Trim(),
             At = at,
             Repeat = repeat,
             CreatedAt = DateTime.Now,
@@ -473,7 +473,7 @@ public sealed class ReminderService : IslandService
         {
             a.Kind = ActivityKind.Generic;
             a.Glyph = Glyphs.Calendar;
-            a.Title = "Pengingat disimpan";
+            a.Title = L.T("Pengingat disimpan");
             a.Subtitle = $"{title} • {Fmt.FriendlyWhen(at, DateTime.Now, Settings.Clock24h)}";
             a.RightText = null;
             a.Accent = Palette.Purple;
@@ -507,7 +507,7 @@ public sealed class ReminderService : IslandService
                     {
                         a.Kind = ActivityKind.Generic;
                         a.Glyph = Glyphs.Calendar;
-                        a.Title = $"Dalam {mins} menit";
+                        a.Title = L.P("Dalam {0} menit", mins);
                         a.Subtitle = r.Title;
                         a.RightText = Fmt.Time(next.Value, st.Clock24h);
                         a.Accent = Palette.Purple;
@@ -546,7 +546,7 @@ public sealed class ReminderService : IslandService
             a.Kind = ActivityKind.Generic;
             a.Glyph = Glyphs.Calendar;
             a.Title = r.Title;
-            a.Subtitle = "Pengingat • " + Fmt.Time(when, Settings.Clock24h);
+            a.Subtitle = L.T("Pengingat • ") + Fmt.Time(when, Settings.Clock24h);
             a.RightText = null;
             a.Accent = Palette.Purple;
         }, 15);
@@ -573,8 +573,8 @@ public sealed class ClipItem : ObservableObject
 
     public string Preview => Kind switch
     {
-        ClipKind.Image => "Gambar",
-        ClipKind.Files => Files.Length == 1 ? Path.GetFileName(Files[0]) : $"{Files.Length} file",
+        ClipKind.Image => L.T("Gambar"),
+        ClipKind.Files => Files.Length == 1 ? Path.GetFileName(Files[0]) : L.P("{0} file", Files.Length),
         _ => Fmt.OneLine(Text, 160),
     };
 
@@ -793,7 +793,7 @@ public sealed class ClipboardService : IslandService
                 {
                     a.Kind = ActivityKind.Generic;
                     a.Glyph = Glyphs.Copy;
-                    a.Title = "Disalin";
+                    a.Title = L.T("Disalin");
                     a.Subtitle = item.Preview;
                     a.RightText = null;
                     a.Accent = Palette.Green;
@@ -868,11 +868,11 @@ public sealed class TrayFile : ObservableObject
         {
             try
             {
-                if (Directory.Exists(Path)) return "Folder";
+                if (Directory.Exists(Path)) return L.T("Folder");
                 if (File.Exists(Path)) return Fmt.Bytes(new FileInfo(Path).Length);
             }
             catch { /* ignore */ }
-            return "Tidak ditemukan";
+            return L.T("Tidak ditemukan");
         }
     }
 }
@@ -926,8 +926,8 @@ public sealed class FileTrayService : IslandService
             {
                 a.Kind = ActivityKind.Generic;
                 a.Glyph = Glyphs.Folder;
-                a.Title = "Masuk file tray";
-                a.Subtitle = added == 1 ? Items[0].Name : $"{added} item";
+                a.Title = L.T("Masuk file tray");
+                a.Subtitle = added == 1 ? Items[0].Name : L.P("{0} item", added);
                 a.RightText = null;
                 a.Accent = Palette.Teal;
             }, 2);
@@ -1016,10 +1016,10 @@ public sealed class LauncherService : IslandService
                 a.Kind = ActivityKind.Generic;
                 a.Glyph = Glyphs.Apps;
                 a.Image = e.Icon;
-                a.Title = "Membuka";
+                a.Title = L.T("Membuka");
                 a.Subtitle = e.Name;
                 a.RightText = null;
-                a.Accent = Palette.Blue;
+                a.Accent = Palette.Accent;
             }, 1.5);
         }
     }

@@ -1,0 +1,21 @@
+name: Feature request / Usulan fitur
+description: Suggest an idea / Usulkan ide
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea / Ide
+      description: What should the island do, and when? / Apa yang sebaiknya dilakukan pulau, dan kapan?
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: How should it show? / Cara tampil
+      options:
+        - Emergency / Darurat
+        - Brief / Sesaat
+        - Ongoing / Berlangsung
+        - Panel only / Hanya di panel
+        - Not sure / Belum tahu

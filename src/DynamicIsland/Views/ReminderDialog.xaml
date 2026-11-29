@@ -1,7 +1,8 @@
 <Window x:Class="DynamicIsland.Views.ReminderDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Tambah pengingat"
+        xmlns:v="clr-namespace:DynamicIsland.Views"
+        Title="{v:T 'Tambah pengingat'}"
         Width="380" SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
@@ -9,9 +10,9 @@
         FontFamily="Segoe UI" FontSize="13"
         Background="#FFF6F6F8">
     <StackPanel Margin="18,16">
-        <TextBlock Text="Tambah pengingat" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10" />
+        <TextBlock Text="{v:T 'Tambah pengingat'}" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10" />
 
-        <TextBlock Text="Judul" Margin="0,0,0,4" />
+        <TextBlock Text="{v:T 'Judul'}" Margin="0,0,0,4" />
         <TextBox x:Name="TitleBox" Padding="4,3" />
 
         <Grid Margin="0,10,0,0">
@@ -21,31 +22,31 @@
                 <ColumnDefinition Width="90" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="Tanggal" Margin="0,0,0,4" />
+                <TextBlock Text="{v:T 'Tanggal'}" Margin="0,0,0,4" />
                 <DatePicker x:Name="DateBox" />
             </StackPanel>
             <StackPanel Grid.Column="2">
-                <TextBlock Text="Jam (HH:mm)" Margin="0,0,0,4" />
+                <TextBlock Text="{v:T 'Jam (HH:mm)'}" Margin="0,0,0,4" />
                 <TextBox x:Name="TimeBox" Padding="4,3" />
             </StackPanel>
         </Grid>
 
-        <TextBlock Text="Ulangi" Margin="0,10,0,4" />
+        <TextBlock Text="{v:T 'Ulangi'}" Margin="0,10,0,4" />
         <ComboBox x:Name="RepeatBox" DisplayMemberPath="Label" SelectedValuePath="Value" />
 
         <WrapPanel Margin="0,10,0,0">
-            <TextBlock Text="Cepat:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#FF6B6B70" />
-            <Button Content="+15 mnt" Tag="15" Click="Quick_Click" Padding="8,2" Margin="0,0,6,6" />
-            <Button Content="+30 mnt" Tag="30" Click="Quick_Click" Padding="8,2" Margin="0,0,6,6" />
-            <Button Content="+1 jam" Tag="60" Click="Quick_Click" Padding="8,2" Margin="0,0,6,6" />
-            <Button Content="Besok 07:00" Tag="tomorrow" Click="Quick_Click" Padding="8,2" Margin="0,0,6,6" />
+            <TextBlock Text="{v:T 'Cepat:'}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#FF6B6B70" />
+            <Button Content="{v:T '+15 mnt'}" Tag="15" Click="Quick_Click" Padding="8,2" Margin="0,0,6,6" />
+            <Button Content="{v:T '+30 mnt'}" Tag="30" Click="Quick_Click" Padding="8,2" Margin="0,0,6,6" />
+            <Button Content="{v:T '+1 jam'}" Tag="60" Click="Quick_Click" Padding="8,2" Margin="0,0,6,6" />
+            <Button Content="{v:T 'Besok 07:00'}" Tag="tomorrow" Click="Quick_Click" Padding="8,2" Margin="0,0,6,6" />
         </WrapPanel>
 
         <TextBlock x:Name="ErrorText" Foreground="#FFC62828" TextWrapping="Wrap" Margin="0,6,0,0" />
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Content="Batal" IsCancel="True" Padding="14,4" Margin="0,0,8,0" Click="Cancel_Click" />
-            <Button Content="Simpan" IsDefault="True" Padding="14,4" FontWeight="SemiBold" Click="Save_Click" />
+            <Button Content="{v:T 'Batal'}" IsCancel="True" Padding="14,4" Margin="0,0,8,0" Click="Cancel_Click" />
+            <Button Content="{v:T 'Simpan'}" IsDefault="True" Padding="14,4" FontWeight="SemiBold" Click="Save_Click" />
         </StackPanel>
     </StackPanel>
 </Window>

@@ -1,6 +1,7 @@
 <Window x:Class="DynamicIsland.Views.IslandWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:DynamicIsland.Views"
         xmlns:core="clr-namespace:DynamicIsland.Core"
         xmlns:svc="clr-namespace:DynamicIsland.Services"
         Title="Dynamic Island"
@@ -21,8 +22,8 @@
     <Window.Resources>
         <Style TargetType="ScrollBar" BasedOn="{StaticResource IslandScrollBar}" />
         <Style TargetType="ToolTip">
-            <Setter Property="Background" Value="#F2202022" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="{DynamicResource IslandTooltipBg}" />
+            <Setter Property="Foreground" Value="{DynamicResource IslandText}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
             <Setter Property="FontSize" Value="11.5" />
@@ -52,6 +53,7 @@
                 HorizontalAlignment="Center" VerticalAlignment="Top"
                 Width="140" Height="36" Margin="0,8,0,0"
                 Background="Black" CornerRadius="18" AllowDrop="True"
+                BorderBrush="{DynamicResource IslandBorder}" BorderThickness="1"
                 MouseEnter="Island_MouseEnter"
                 MouseLeave="Island_MouseLeave"
                 MouseLeftButtonUp="Island_MouseLeftButtonUp"
@@ -72,7 +74,7 @@
                             <TextBlock x:Name="IdleBatteryText" Style="{StaticResource IslandSub}" FontSize="12" Margin="4,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock x:Name="IdleNet" Style="{StaticResource IslandSub}" FontSize="11.5" Margin="10,0,0,0" VerticalAlignment="Center" />
-                        <Border x:Name="IdleWaiting" Background="#26FFFFFF" CornerRadius="8" Padding="6,1" Margin="9,0,0,0" VerticalAlignment="Center">
+                        <Border x:Name="IdleWaiting" Background="{DynamicResource IslandTrack}" CornerRadius="8" Padding="6,1" Margin="9,0,0,0" VerticalAlignment="Center">
                             <TextBlock x:Name="IdleWaitingText" Style="{StaticResource IslandSub}" FontSize="10.5" />
                         </Border>
                         <Ellipse x:Name="IdleDot" Width="7" Height="7" Fill="#FF453A" Margin="9,0,0,0" VerticalAlignment="Center" />
@@ -118,7 +120,7 @@
                                    Foreground="{Binding Accent, Converter={StaticResource HexBrush}}" VerticalAlignment="Center"
                                    Visibility="{Binding RightText, Converter={StaticResource NullVis}}" />
                         <Button x:Name="CompactDismiss" Style="{StaticResource IconButton}" Content="&#xE711;" Width="26" Height="26" FontSize="10"
-                                Margin="8,0,0,0" Background="#22FFFFFF" ToolTip="Tutup" Click="CompactDismiss_Click"
+                                Margin="8,0,0,0" Background="{DynamicResource IslandCard}" ToolTip="{v:T 'Tutup'}" Click="CompactDismiss_Click"
                                 Visibility="{Binding Level, Converter={StaticResource EnumVis}, ConverterParameter=Emergency}" />
                     </StackPanel>
                 </Grid>
@@ -133,25 +135,25 @@
                     <!-- tab bar -->
                     <DockPanel LastChildFill="False">
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                            <RadioButton x:Name="TabHome" Tag="home" Style="{StaticResource TabButton}" Content="&#xE80F;" ToolTip="Beranda" Checked="Tab_Checked" />
-                            <RadioButton x:Name="TabTimer" Tag="timer" Style="{StaticResource TabButton}" Content="&#xE916;" ToolTip="Timer &amp; Pomodoro" Checked="Tab_Checked"
+                            <RadioButton x:Name="TabHome" Tag="home" Style="{StaticResource TabButton}" Content="&#xE80F;" ToolTip="{v:T 'Beranda'}" Checked="Tab_Checked" />
+                            <RadioButton x:Name="TabTimer" Tag="timer" Style="{StaticResource TabButton}" Content="&#xE916;" ToolTip="{v:T 'Timer &amp; Pomodoro'}" Checked="Tab_Checked"
                                          Visibility="{Binding ShowTimerTab, Converter={StaticResource BoolVis}}" />
-                            <RadioButton x:Name="TabAgenda" Tag="agenda" Style="{StaticResource TabButton}" Content="&#xE787;" ToolTip="Agenda" Checked="Tab_Checked"
+                            <RadioButton x:Name="TabAgenda" Tag="agenda" Style="{StaticResource TabButton}" Content="&#xE787;" ToolTip="{v:T 'Agenda'}" Checked="Tab_Checked"
                                          Visibility="{Binding ShowAgendaTab, Converter={StaticResource BoolVis}}" />
-                            <RadioButton x:Name="TabClipboard" Tag="clipboard" Style="{StaticResource TabButton}" Content="&#xE77F;" ToolTip="Riwayat clipboard" Checked="Tab_Checked"
+                            <RadioButton x:Name="TabClipboard" Tag="clipboard" Style="{StaticResource TabButton}" Content="&#xE77F;" ToolTip="{v:T 'Riwayat clipboard'}" Checked="Tab_Checked"
                                          Visibility="{Binding ShowClipboardTab, Converter={StaticResource BoolVis}}" />
-                            <RadioButton x:Name="TabTray" Tag="tray" Style="{StaticResource TabButton}" Content="&#xE8B7;" ToolTip="File tray" Checked="Tab_Checked"
+                            <RadioButton x:Name="TabTray" Tag="tray" Style="{StaticResource TabButton}" Content="&#xE8B7;" ToolTip="{v:T 'File tray'}" Checked="Tab_Checked"
                                          Visibility="{Binding ShowTrayTab, Converter={StaticResource BoolVis}}" />
-                            <RadioButton x:Name="TabApps" Tag="apps" Style="{StaticResource TabButton}" Content="&#xE71D;" ToolTip="Peluncur aplikasi" Checked="Tab_Checked"
+                            <RadioButton x:Name="TabApps" Tag="apps" Style="{StaticResource TabButton}" Content="&#xE71D;" ToolTip="{v:T 'Peluncur aplikasi'}" Checked="Tab_Checked"
                                          Visibility="{Binding ShowAppsTab, Converter={StaticResource BoolVis}}" />
-                            <RadioButton x:Name="TabNetwork" Tag="network" Style="{StaticResource TabButton}" Content="&#xE968;" ToolTip="Jaringan &amp; server" Checked="Tab_Checked"
+                            <RadioButton x:Name="TabNetwork" Tag="network" Style="{StaticResource TabButton}" Content="&#xE968;" ToolTip="{v:T 'Jaringan &amp; server'}" Checked="Tab_Checked"
                                          Visibility="{Binding ShowNetworkTab, Converter={StaticResource BoolVis}}" />
-                            <RadioButton x:Name="TabSystem" Tag="system" Style="{StaticResource TabButton}" Content="&#xE9D9;" ToolTip="Sistem" Checked="Tab_Checked"
+                            <RadioButton x:Name="TabSystem" Tag="system" Style="{StaticResource TabButton}" Content="&#xE9D9;" ToolTip="{v:T 'Sistem'}" Checked="Tab_Checked"
                                          Visibility="{Binding ShowSystemTab, Converter={StaticResource BoolVis}}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                            <Button Style="{StaticResource IconButton}" Content="&#xE713;" ToolTip="Pengaturan" Click="OpenSettings_Click" />
-                            <Button Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Tutup panel" Click="ClosePanel_Click" Margin="2,0,0,0" />
+                            <Button Style="{StaticResource IconButton}" Content="&#xE713;" ToolTip="{v:T 'Pengaturan'}" Click="OpenSettings_Click" />
+                            <Button Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="{v:T 'Tutup panel'}" Click="ClosePanel_Click" Margin="2,0,0,0" />
                         </StackPanel>
                     </DockPanel>
 
@@ -174,9 +176,9 @@
                                                     <ColumnDefinition Width="64" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
-                                                <Border Width="64" Height="64" CornerRadius="12" Background="#26FFFFFF">
+                                                <Border Width="64" Height="64" CornerRadius="12" Background="{DynamicResource IslandTrack}">
                                                     <Grid>
-                                                        <TextBlock Text="&#xE8D6;" Style="{StaticResource Glyph}" FontSize="24" Foreground="{StaticResource IslandFaint}" />
+                                                        <TextBlock Text="&#xE8D6;" Style="{StaticResource Glyph}" FontSize="24" Foreground="{DynamicResource IslandFaint}" />
                                                         <Border CornerRadius="12" Visibility="{Binding Media.State.HasArt, Converter={StaticResource BoolVis}}">
                                                             <Border.Background>
                                                                 <ImageBrush ImageSource="{Binding Media.State.Art}" Stretch="UniformToFill" />
@@ -187,7 +189,7 @@
                                                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Media.State.Title}" Style="{StaticResource IslandTitle}" FontSize="14" />
                                                     <TextBlock Text="{Binding Media.State.Artist}" Style="{StaticResource IslandSub}" Margin="0,2,0,0" />
-                                                    <TextBlock Text="{Binding Media.State.AppName}" Style="{StaticResource IslandSub}" Foreground="{StaticResource IslandFaint}" FontSize="11" Margin="0,2,0,0" />
+                                                    <TextBlock Text="{Binding Media.State.AppName}" Style="{StaticResource IslandSub}" Foreground="{DynamicResource IslandFaint}" FontSize="11" Margin="0,2,0,0" />
                                                 </StackPanel>
                                             </Grid>
                                             <Grid Margin="0,10,0,0" Visibility="{Binding Media.State.HasTimeline, Converter={StaticResource BoolVis}}">
@@ -204,11 +206,11 @@
                                             </Grid>
                                             <Grid Margin="0,6,0,0">
                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                                                    <Button Style="{StaticResource IconButton}" Content="&#xE892;" ToolTip="Sebelumnya"
+                                                    <Button Style="{StaticResource IconButton}" Content="&#xE892;" ToolTip="{v:T 'Sebelumnya'}"
                                                             Command="{Binding Media.PreviousCommand}" IsEnabled="{Binding Media.State.CanPrevious}" />
-                                                    <Button Style="{StaticResource BigIconButton}" Content="{Binding Media.State.PlayPauseGlyph}" ToolTip="Putar / jeda"
+                                                    <Button Style="{StaticResource BigIconButton}" Content="{Binding Media.State.PlayPauseGlyph}" ToolTip="{v:T 'Putar / jeda'}"
                                                             Command="{Binding Media.PlayPauseCommand}" Margin="4,0" />
-                                                    <Button Style="{StaticResource IconButton}" Content="&#xE893;" ToolTip="Berikutnya"
+                                                    <Button Style="{StaticResource IconButton}" Content="&#xE893;" ToolTip="{v:T 'Berikutnya'}"
                                                             Command="{Binding Media.NextCommand}" IsEnabled="{Binding Media.State.CanNext}" />
                                                 </StackPanel>
                                                 <StackPanel x:Name="PanelBars" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Height="22" />
@@ -216,8 +218,8 @@
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="2,6"
                                                     Visibility="{Binding Media.State.HasSession, Converter={StaticResource BoolVis}, ConverterParameter=invert}">
-                                            <TextBlock Text="&#xE8D6;" Style="{StaticResource Glyph}" FontSize="16" Foreground="{StaticResource IslandFaint}" />
-                                            <TextBlock Text="Tidak ada media yang diputar" Style="{StaticResource IslandSub}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="&#xE8D6;" Style="{StaticResource Glyph}" FontSize="16" Foreground="{DynamicResource IslandFaint}" />
+                                            <TextBlock Text="{v:T 'Tidak ada media yang diputar'}" Style="{StaticResource IslandSub}" Margin="10,0,0,0" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Grid>
                                 </Border>
@@ -227,7 +229,7 @@
                                         <StackPanel>
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="{Binding Battery.Glyph}" Style="{StaticResource Glyph}" FontSize="13" />
-                                                <TextBlock Text="Baterai" Style="{StaticResource IslandSub}" FontSize="11" Margin="6,0,0,0" />
+                                                <TextBlock Text="{v:T 'Baterai'}" Style="{StaticResource IslandSub}" FontSize="11" Margin="6,0,0,0" />
                                             </StackPanel>
                                             <TextBlock Text="{Binding Battery.Text, TargetNullValue=–, FallbackValue=–}" Style="{StaticResource IslandTitle}" FontSize="12" Margin="0,4,0,0" />
                                         </StackPanel>
@@ -236,7 +238,7 @@
                                         <StackPanel>
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="{Binding Connectivity.Glyph}" Style="{StaticResource Glyph}" FontSize="13" />
-                                                <TextBlock Text="Jaringan" Style="{StaticResource IslandSub}" FontSize="11" Margin="6,0,0,0" />
+                                                <TextBlock Text="{v:T 'Jaringan'}" Style="{StaticResource IslandSub}" FontSize="11" Margin="6,0,0,0" />
                                             </StackPanel>
                                             <TextBlock Text="{Binding Connectivity.Summary}" Style="{StaticResource IslandTitle}" FontSize="12" Margin="0,4,0,0" />
                                         </StackPanel>
@@ -269,7 +271,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="AKTIVITAS" Style="{StaticResource SectionHeader}" />
+                                <TextBlock Text="{v:T 'AKTIVITAS'}" Style="{StaticResource SectionHeader}" />
                                 <ListBox Grid.Row="1" Style="{StaticResource PlainList}" ItemsSource="{Binding ActivityList}">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate DataType="{x:Type core:Activity}">
@@ -288,7 +290,7 @@
                                                     <TextBlock Text="{Binding Subtitle}" Style="{StaticResource IslandSub}" FontSize="11"
                                                                Visibility="{Binding Subtitle, Converter={StaticResource NullVis}}" />
                                                 </StackPanel>
-                                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="24" Height="24" FontSize="9" Content="&#xE711;" ToolTip="Tutup"
+                                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="24" Height="24" FontSize="9" Content="&#xE711;" ToolTip="{v:T 'Tutup'}"
                                                         Command="{Binding DataContext.DismissCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                                         CommandParameter="{Binding}"
                                                         Visibility="{Binding Level, Converter={StaticResource EnumVis}, ConverterParameter=Emergency|Transient}" />
@@ -296,9 +298,9 @@
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
                                 </ListBox>
-                                <TextBlock Grid.Row="1" Text="Tidak ada aktivitas. Semua aman." Style="{StaticResource IslandSub}" Margin="2,0,0,0"
+                                <TextBlock Grid.Row="1" Text="{v:T 'Tidak ada aktivitas. Semua aman.'}" Style="{StaticResource IslandSub}" Margin="2,0,0,0"
                                            Visibility="{Binding HasActivities, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
-                                <TextBlock Grid.Row="2" Text="NOTIFIKASI TERBARU" Style="{StaticResource SectionHeader}" Margin="2,10,0,6"
+                                <TextBlock Grid.Row="2" Text="{v:T 'NOTIFIKASI TERBARU'}" Style="{StaticResource SectionHeader}" Margin="2,10,0,6"
                                            Visibility="{Binding ShowNotifications, Converter={StaticResource BoolVis}}" />
                                 <ListBox Grid.Row="3" Style="{StaticResource PlainList}" MaxHeight="128" ItemsSource="{Binding Notifications.Recent}"
                                          Visibility="{Binding ShowNotifications, Converter={StaticResource BoolVis}}">
@@ -307,7 +309,7 @@
                                             <StackPanel>
                                                 <DockPanel>
                                                     <TextBlock Text="{Binding TimeText}" Style="{StaticResource IslandSub}" FontSize="10.5" DockPanel.Dock="Right" />
-                                                    <TextBlock Text="{Binding App}" Style="{StaticResource IslandSub}" FontSize="10.5" Foreground="{StaticResource IslandFaint}" />
+                                                    <TextBlock Text="{Binding App}" Style="{StaticResource IslandSub}" FontSize="10.5" Foreground="{DynamicResource IslandFaint}" />
                                                 </DockPanel>
                                                 <TextBlock Text="{Binding Title}" Style="{StaticResource IslandTitle}" FontSize="12" />
                                                 <TextBlock Text="{Binding Body}" Style="{StaticResource IslandSub}" FontSize="11" Visibility="{Binding Body, Converter={StaticResource NullVis}}" />
@@ -323,13 +325,13 @@
                             <Border Style="{StaticResource Card}" Margin="0,0,6,0">
                                 <StackPanel>
                                     <TextBlock Text="TIMER" Style="{StaticResource SectionHeader}" />
-                                    <TextBlock Text="{Binding Timer.CountdownText}" FontFamily="{StaticResource UiDisplayFont}" FontSize="32" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" />
-                                    <ProgressBar Style="{StaticResource Meter}" Height="4" Margin="0,6,0,8" Foreground="#FF9F0A" Value="{Binding Timer.CountdownProgress, Mode=OneWay}" />
+                                    <TextBlock Text="{Binding Timer.CountdownText}" FontFamily="{StaticResource UiDisplayFont}" FontSize="32" FontWeight="SemiBold" Foreground="{DynamicResource IslandText}" HorizontalAlignment="Center" />
+                                    <ProgressBar Style="{StaticResource Meter}" Height="4" Margin="0,6,0,8" Foreground="{DynamicResource StatusOrange}" Value="{Binding Timer.CountdownProgress, Mode=OneWay}" />
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <Button Style="{StaticResource IconButton}" Content="&#xE738;" ToolTip="-1 menit" Command="{Binding Timer.SubtractMinuteCommand}" />
-                                        <Button Style="{StaticResource BigIconButton}" Content="{Binding Timer.CountdownPauseGlyph}" ToolTip="Mulai / jeda" Command="{Binding Timer.CountdownPauseCommand}" Margin="4,0" />
-                                        <Button Style="{StaticResource IconButton}" Content="&#xE71A;" ToolTip="Hentikan" Command="{Binding Timer.CountdownStopCommand}" />
-                                        <Button Style="{StaticResource IconButton}" Content="&#xE710;" ToolTip="+1 menit" Command="{Binding Timer.AddMinuteCommand}" Margin="4,0,0,0" />
+                                        <Button Style="{StaticResource IconButton}" Content="&#xE738;" ToolTip="{v:T '-1 menit'}" Command="{Binding Timer.SubtractMinuteCommand}" />
+                                        <Button Style="{StaticResource BigIconButton}" Content="{Binding Timer.CountdownPauseGlyph}" ToolTip="{v:T 'Mulai / jeda'}" Command="{Binding Timer.CountdownPauseCommand}" Margin="4,0" />
+                                        <Button Style="{StaticResource IconButton}" Content="&#xE71A;" ToolTip="{v:T 'Hentikan'}" Command="{Binding Timer.CountdownStopCommand}" />
+                                        <Button Style="{StaticResource IconButton}" Content="&#xE710;" ToolTip="{v:T '+1 menit'}" Command="{Binding Timer.AddMinuteCommand}" Margin="4,0,0,0" />
                                     </StackPanel>
                                     <WrapPanel Margin="0,10,0,0" HorizontalAlignment="Center">
                                         <Button Style="{StaticResource PillButton}" Content="1m" Padding="9,4" Command="{Binding Timer.StartCountdownCommand}" CommandParameter="1" />
@@ -346,22 +348,22 @@
                             <Border Style="{StaticResource Card}" Margin="3,0,3,0">
                                 <StackPanel>
                                     <TextBlock Text="STOPWATCH" Style="{StaticResource SectionHeader}" />
-                                    <TextBlock Text="{Binding Timer.StopwatchText}" FontFamily="{StaticResource UiDisplayFont}" FontSize="32" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding Timer.StopwatchText}" FontFamily="{StaticResource UiDisplayFont}" FontSize="32" FontWeight="SemiBold" Foreground="{DynamicResource IslandText}" HorizontalAlignment="Center" />
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
-                                        <Button Style="{StaticResource BigIconButton}" Content="{Binding Timer.StopwatchGlyph}" ToolTip="Mulai / jeda" Command="{Binding Timer.StopwatchToggleCommand}" Margin="0,0,6,0" />
-                                        <Button Style="{StaticResource BigIconButton}" Content="&#xE72C;" ToolTip="Reset" Command="{Binding Timer.StopwatchResetCommand}" />
+                                        <Button Style="{StaticResource BigIconButton}" Content="{Binding Timer.StopwatchGlyph}" ToolTip="{v:T 'Mulai / jeda'}" Command="{Binding Timer.StopwatchToggleCommand}" Margin="0,0,6,0" />
+                                        <Button Style="{StaticResource BigIconButton}" Content="&#xE72C;" ToolTip="{v:T 'Reset'}" Command="{Binding Timer.StopwatchResetCommand}" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Card}" Margin="6,0,0,0">
                                 <StackPanel>
                                     <TextBlock Text="POMODORO" Style="{StaticResource SectionHeader}" />
-                                    <TextBlock Text="{Binding Timer.PomodoroText}" FontFamily="{StaticResource UiDisplayFont}" FontSize="32" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding Timer.PomodoroText}" FontFamily="{StaticResource UiDisplayFont}" FontSize="32" FontWeight="SemiBold" Foreground="{DynamicResource IslandText}" HorizontalAlignment="Center" />
                                     <TextBlock Text="{Binding Timer.PomodoroLabel}" Style="{StaticResource IslandSub}" HorizontalAlignment="Center" Margin="0,2,0,0" />
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
-                                        <Button Style="{StaticResource BigIconButton}" Content="&#xE768;" ToolTip="Mulai dari awal" Command="{Binding Timer.PomodoroStartCommand}" />
-                                        <Button Style="{StaticResource BigIconButton}" Content="&#xE893;" ToolTip="Lewati fase" Command="{Binding Timer.PomodoroSkipCommand}" Margin="4,0" />
-                                        <Button Style="{StaticResource BigIconButton}" Content="&#xE71A;" ToolTip="Hentikan" Command="{Binding Timer.PomodoroStopCommand}" />
+                                        <Button Style="{StaticResource BigIconButton}" Content="&#xE768;" ToolTip="{v:T 'Mulai dari awal'}" Command="{Binding Timer.PomodoroStartCommand}" />
+                                        <Button Style="{StaticResource BigIconButton}" Content="&#xE893;" ToolTip="{v:T 'Lewati fase'}" Command="{Binding Timer.PomodoroSkipCommand}" Margin="4,0" />
+                                        <Button Style="{StaticResource BigIconButton}" Content="&#xE71A;" ToolTip="{v:T 'Hentikan'}" Command="{Binding Timer.PomodoroStopCommand}" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -375,10 +377,10 @@
                             </Grid.RowDefinitions>
                             <DockPanel>
                                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                                    <Button Style="{StaticResource PillButton}" Content="+ Pengingat" Click="AddReminder_Click" />
-                                    <Button Style="{StaticResource PillButton}" Content="Kelola" Command="{Binding Reminders.AddCommand}" Margin="0,0,0,6" />
+                                    <Button Style="{StaticResource PillButton}" Content="{v:T '+ Pengingat'}" Click="AddReminder_Click" />
+                                    <Button Style="{StaticResource PillButton}" Content="{v:T 'Kelola'}" Command="{Binding Reminders.AddCommand}" Margin="0,0,0,6" />
                                 </StackPanel>
-                                <TextBlock Text="AGENDA 7 HARI KE DEPAN" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
+                                <TextBlock Text="{v:T 'AGENDA 7 HARI KE DEPAN'}" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
                             </DockPanel>
                             <ListBox Grid.Row="1" Style="{StaticResource PlainList}" ItemsSource="{Binding Reminders.Upcoming}">
                                 <ListBox.ItemTemplate>
@@ -402,13 +404,13 @@
                                                 </TextBlock.Style>
                                             </TextBlock>
                                             <TextBlock Grid.Column="1" Text="{Binding Title}" Style="{StaticResource IslandTitle}" FontSize="12.5" />
-                                            <TextBlock Grid.Column="2" Text="{Binding Repeat}" Style="{StaticResource IslandSub}" FontSize="11" Foreground="{StaticResource IslandFaint}" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Repeat}" Style="{StaticResource IslandSub}" FontSize="11" Foreground="{DynamicResource IslandFaint}" />
                                         </Grid>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
                             <TextBlock Grid.Row="1" Style="{StaticResource IslandSub}" Margin="2,4,0,0" TextWrapping="Wrap"
-                                       Text="Belum ada pengingat. Klik &quot;+ Pengingat&quot; untuk menambah jadwal mengajar, rapat, atau tenggat."
+                                       Text="{v:T 'Belum ada pengingat. Klik &quot;+ Pengingat&quot; untuk menambah jadwal mengajar, rapat, atau tenggat.'}"
                                        Visibility="{Binding Reminders.HasUpcoming, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
                         </Grid>
 
@@ -419,8 +421,8 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
                             <DockPanel>
-                                <Button Style="{StaticResource PillButton}" Content="Bersihkan" DockPanel.Dock="Right" Command="{Binding Clipboard.ClearCommand}" />
-                                <TextBlock Text="RIWAYAT CLIPBOARD • klik untuk menyalin lagi" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
+                                <Button Style="{StaticResource PillButton}" Content="{v:T 'Bersihkan'}" DockPanel.Dock="Right" Command="{Binding Clipboard.ClearCommand}" />
+                                <TextBlock Text="{v:T 'RIWAYAT CLIPBOARD • klik untuk menyalin lagi'}" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
                             </DockPanel>
                             <ListBox x:Name="ClipList" Grid.Row="1" Style="{StaticResource PlainList}" ItemsSource="{Binding Clipboard.Items}" MouseLeftButtonUp="ClipList_MouseLeftButtonUp">
                                 <ListBox.ItemTemplate>
@@ -432,7 +434,7 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <Grid VerticalAlignment="Center" Margin="0,0,10,0">
-                                                <TextBlock Text="{Binding Glyph}" Style="{StaticResource Glyph}" FontSize="14" Foreground="{StaticResource IslandSubtext}"
+                                                <TextBlock Text="{Binding Glyph}" Style="{StaticResource Glyph}" FontSize="14" Foreground="{DynamicResource IslandSubtext}"
                                                            Visibility="{Binding HasThumbnail, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
                                                 <Image Source="{Binding Thumbnail}" MaxHeight="48" MaxWidth="90" Stretch="Uniform"
                                                        Visibility="{Binding HasThumbnail, Converter={StaticResource BoolVis}}" />
@@ -442,16 +444,16 @@
                                                 <TextBlock Text="{Binding TimeText}" Style="{StaticResource IslandSub}" FontSize="10.5" Margin="0,2,0,0" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Button Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="11" Content="{Binding PinGlyph}" ToolTip="Sematkan"
+                                                <Button Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="11" Content="{Binding PinGlyph}" ToolTip="{v:T 'Sematkan'}"
                                                         Command="{Binding DataContext.Clipboard.PinCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}" />
-                                                <Button Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="11" Content="&#xE74D;" ToolTip="Hapus"
+                                                <Button Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="11" Content="&#xE74D;" ToolTip="{v:T 'Hapus'}"
                                                         Command="{Binding DataContext.Clipboard.DeleteCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}" />
                                             </StackPanel>
                                         </Grid>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
-                            <TextBlock Grid.Row="1" Text="Belum ada yang disalin. Teks, gambar, dan file yang kamu salin akan muncul di sini."
+                            <TextBlock Grid.Row="1" Text="{v:T 'Belum ada yang disalin. Teks, gambar, dan file yang kamu salin akan muncul di sini.'}"
                                        Style="{StaticResource IslandSub}" TextWrapping="Wrap" Margin="2,4,0,0"
                                        Visibility="{Binding Clipboard.Items.Count, Converter={StaticResource ZeroVis}}" />
                         </Grid>
@@ -464,13 +466,13 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
                             <DockPanel>
-                                <Button Style="{StaticResource PillButton}" Content="Kosongkan" DockPanel.Dock="Right" Command="{Binding FileTray.ClearCommand}" />
+                                <Button Style="{StaticResource PillButton}" Content="{v:T 'Kosongkan'}" DockPanel.Dock="Right" Command="{Binding FileTray.ClearCommand}" />
                                 <TextBlock Text="FILE TRAY" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
                             </DockPanel>
-                            <Border x:Name="TrayDropZone" Grid.Row="1" CornerRadius="14" BorderThickness="1.5" BorderBrush="#40FFFFFF" Background="#0DFFFFFF" Padding="10,8" Margin="0,0,0,8">
+                            <Border x:Name="TrayDropZone" Grid.Row="1" CornerRadius="14" BorderThickness="1.5" BorderBrush="{DynamicResource IslandThumb}" Background="{DynamicResource IslandDropBg}" Padding="10,8" Margin="0,0,0,8">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="&#xE896;" Style="{StaticResource Glyph}" Foreground="{StaticResource IslandSubtext}" />
-                                    <TextBlock Text="Seret file ke sini untuk disimpan sementara • seret keluar untuk menyalin" Style="{StaticResource IslandSub}" Margin="8,0,0,0" />
+                                    <TextBlock Text="&#xE896;" Style="{StaticResource Glyph}" Foreground="{DynamicResource IslandSubtext}" />
+                                    <TextBlock Text="{v:T 'Seret file ke sini untuk disimpan sementara • seret keluar untuk menyalin'}" Style="{StaticResource IslandSub}" Margin="8,0,0,0" />
                                 </StackPanel>
                             </Border>
                             <ListBox x:Name="TrayList" Grid.Row="2" Style="{StaticResource PlainList}" ItemsSource="{Binding FileTray.Items}"
@@ -489,11 +491,11 @@
                                                 <TextBlock Text="{Binding Info}" Style="{StaticResource IslandSub}" FontSize="10.5" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Button Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="11" Content="&#xE8E5;" ToolTip="Buka"
+                                                <Button Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="11" Content="&#xE8E5;" ToolTip="{v:T 'Buka'}"
                                                         Command="{Binding DataContext.FileTray.OpenCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}" />
-                                                <Button Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="11" Content="&#xE838;" ToolTip="Tampilkan di folder"
+                                                <Button Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="11" Content="&#xE838;" ToolTip="{v:T 'Tampilkan di folder'}"
                                                         Command="{Binding DataContext.FileTray.RevealCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}" />
-                                                <Button Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="11" Content="&#xE711;" ToolTip="Keluarkan dari tray"
+                                                <Button Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="11" Content="&#xE711;" ToolTip="{v:T 'Keluarkan dari tray'}"
                                                         Command="{Binding DataContext.FileTray.RemoveCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}" />
                                             </StackPanel>
                                         </Grid>
@@ -510,8 +512,8 @@
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <DockPanel>
-                                <Button Style="{StaticResource PillButton}" Content="Kelola" DockPanel.Dock="Right" Command="{Binding Launcher.ManageCommand}" />
-                                <TextBlock Text="PELUNCUR APLIKASI" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
+                                <Button Style="{StaticResource PillButton}" Content="{v:T 'Kelola'}" DockPanel.Dock="Right" Command="{Binding Launcher.ManageCommand}" />
+                                <TextBlock Text="{v:T 'PELUNCUR APLIKASI'}" Style="{StaticResource SectionHeader}" VerticalAlignment="Center" />
                             </DockPanel>
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <ItemsControl ItemsSource="{Binding Launcher.Items}">
@@ -526,12 +528,12 @@
                                                     Command="{Binding DataContext.Launcher.LaunchCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
-                                                        <Border x:Name="Bd" Background="{StaticResource IslandCard}" CornerRadius="14" Padding="6">
+                                                        <Border x:Name="Bd" Background="{DynamicResource IslandCard}" CornerRadius="14" Padding="6">
                                                             <ContentPresenter />
                                                         </Border>
                                                         <ControlTemplate.Triggers>
                                                             <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource IslandCardHover}" />
+                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource IslandCardHover}" />
                                                             </Trigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>
@@ -542,7 +544,7 @@
                                                         <TextBlock Text="{Binding Glyph}" Style="{StaticResource Glyph}" FontSize="20"
                                                                    Visibility="{Binding HasIcon, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
                                                     </Grid>
-                                                    <TextBlock Text="{Binding Name}" Style="{StaticResource IslandSub}" FontSize="11" Foreground="White" Margin="0,6,0,0"
+                                                    <TextBlock Text="{Binding Name}" Style="{StaticResource IslandSub}" FontSize="11" Foreground="{DynamicResource IslandText}" Margin="0,6,0,0"
                                                                HorizontalAlignment="Center" MaxWidth="72" TextAlignment="Center" />
                                                 </StackPanel>
                                             </Button>
@@ -550,8 +552,8 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </ScrollViewer>
-                            <TextBlock Grid.Row="2" Text="Tip: seret aplikasi, shortcut, folder, atau file ke sini untuk menambahkannya."
-                                       Style="{StaticResource IslandSub}" FontSize="11" Foreground="{StaticResource IslandFaint}" Margin="2,4,0,0" />
+                            <TextBlock Grid.Row="2" Text="{v:T 'Tip: seret aplikasi, shortcut, folder, atau file ke sini untuk menambahkannya.'}"
+                                       Style="{StaticResource IslandSub}" FontSize="11" Foreground="{DynamicResource IslandFaint}" Margin="2,4,0,0" />
                         </Grid>
 
                         <!-- ======================== JARINGAN -->
@@ -569,22 +571,22 @@
                                                 <TextBlock Text="{Binding Connectivity.Summary}" Style="{StaticResource IslandTitle}" Margin="8,0,0,0" />
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                                <TextBlock Text="&#xE702;" Style="{StaticResource Glyph}" FontSize="12" Foreground="{StaticResource IslandSubtext}" />
+                                                <TextBlock Text="&#xE702;" Style="{StaticResource Glyph}" FontSize="12" Foreground="{DynamicResource IslandSubtext}" />
                                                 <TextBlock Text="{Binding Bluetooth.Connected, TargetNullValue=–}" Style="{StaticResource IslandSub}" Margin="8,0,0,0" MaxWidth="330" />
                                             </StackPanel>
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
                                                     Visibility="{Binding ShowNetSpeed, Converter={StaticResource BoolVis}}">
-                                            <TextBlock Text="&#xE896;" Style="{StaticResource Glyph}" Foreground="#30D158" />
+                                            <TextBlock Text="&#xE896;" Style="{StaticResource Glyph}" Foreground="{DynamicResource StatusGreen}" />
                                             <TextBlock Text="{Binding NetSpeed.DownText}" Style="{StaticResource IslandTitle}" Margin="5,0,12,0" MinWidth="64" />
-                                            <TextBlock Text="&#xE898;" Style="{StaticResource Glyph}" Foreground="#0A84FF" />
+                                            <TextBlock Text="&#xE898;" Style="{StaticResource Glyph}" Foreground="{DynamicResource StatusBlue}" />
                                             <TextBlock Text="{Binding NetSpeed.UpText}" Style="{StaticResource IslandTitle}" Margin="5,0,0,0" MinWidth="64" />
                                         </StackPanel>
                                     </Grid>
                                 </Border>
 
                                 <StackPanel Visibility="{Binding ShowPing, Converter={StaticResource BoolVis}}">
-                                    <TextBlock Text="PERANGKAT (PING)" Style="{StaticResource SectionHeader}" />
+                                    <TextBlock Text="{v:T 'PERANGKAT (PING)'}" Style="{StaticResource SectionHeader}" />
                                     <ItemsControl ItemsSource="{Binding Ping.Items}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="{x:Type svc:PingItem}">
@@ -606,12 +608,12 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <TextBlock Text="Belum ada perangkat. Tambahkan router, server, atau AP di Pengaturan → Jaringan." Style="{StaticResource IslandSub}" FontSize="11"
+                                    <TextBlock Text="{v:T 'Belum ada perangkat. Tambahkan router, server, atau AP di Pengaturan → Jaringan.'}" Style="{StaticResource IslandSub}" FontSize="11"
                                                Margin="2,0,0,8" Visibility="{Binding Ping.HasItems, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
                                 </StackPanel>
 
                                 <StackPanel Visibility="{Binding ShowSites, Converter={StaticResource BoolVis}}" Margin="0,6,0,0">
-                                    <TextBlock Text="SITUS &amp; SSL" Style="{StaticResource SectionHeader}" />
+                                    <TextBlock Text="{v:T 'SITUS &amp; SSL'}" Style="{StaticResource SectionHeader}" />
                                     <ItemsControl ItemsSource="{Binding Websites.Items}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="{x:Type svc:SiteItem}">
@@ -637,7 +639,7 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <TextBlock Text="Belum ada situs. Tambahkan LMS atau web kampus di Pengaturan → Jaringan." Style="{StaticResource IslandSub}" FontSize="11"
+                                    <TextBlock Text="{v:T 'Belum ada situs. Tambahkan LMS atau web kampus di Pengaturan → Jaringan.'}" Style="{StaticResource IslandSub}" FontSize="11"
                                                Margin="2,0,0,8" Visibility="{Binding Websites.HasItems, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
                                 </StackPanel>
 
@@ -685,7 +687,7 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <TextBlock Text="Belum ada router. Tambahkan di Pengaturan → MikroTik (butuh service API aktif)." Style="{StaticResource IslandSub}" FontSize="11"
+                                    <TextBlock Text="{v:T 'Belum ada router. Tambahkan di Pengaturan → MikroTik (butuh service API aktif).'}" Style="{StaticResource IslandSub}" FontSize="11"
                                                Margin="2,0,0,8" Visibility="{Binding MikroTik.HasItems, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
                                 </StackPanel>
                             </StackPanel>
@@ -715,7 +717,7 @@
                                     </Border>
                                 </UniformGrid>
 
-                                <TextBlock Text="PENYIMPANAN" Style="{StaticResource SectionHeader}" />
+                                <TextBlock Text="{v:T 'PENYIMPANAN'}" Style="{StaticResource SectionHeader}" />
                                 <ItemsControl ItemsSource="{Binding SystemInfo.Disks}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="{x:Type svc:MeterItem}">
@@ -737,7 +739,7 @@
                                 </ItemsControl>
 
                                 <StackPanel Visibility="{Binding ShowTemps, Converter={StaticResource BoolVis}}" Margin="0,8,0,0">
-                                    <TextBlock Text="SUHU &amp; GPU" Style="{StaticResource SectionHeader}" />
+                                    <TextBlock Text="{v:T 'SUHU &amp; GPU'}" Style="{StaticResource SectionHeader}" />
                                     <ItemsControl ItemsSource="{Binding SystemInfo.Temperatures}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="{x:Type svc:MeterItem}">
@@ -773,22 +775,22 @@
                                 </StackPanel>
 
                                 <StackPanel Visibility="{Binding ShowPrivacy, Converter={StaticResource BoolVis}}" Margin="0,8,0,0">
-                                    <TextBlock Text="PRIVASI" Style="{StaticResource SectionHeader}" />
+                                    <TextBlock Text="{v:T 'PRIVASI'}" Style="{StaticResource SectionHeader}" />
                                     <UniformGrid Columns="2">
                                         <Border Style="{StaticResource Card}" Margin="0,0,5,0" Padding="10,8">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="&#xE720;" Style="{StaticResource Glyph}" Foreground="#FF9F0A" />
+                                                <TextBlock Text="&#xE720;" Style="{StaticResource Glyph}" Foreground="{DynamicResource StatusOrange}" />
                                                 <StackPanel Margin="8,0,0,0">
-                                                    <TextBlock Text="Mikrofon" Style="{StaticResource IslandSub}" FontSize="11" />
+                                                    <TextBlock Text="{v:T 'Mikrofon'}" Style="{StaticResource IslandSub}" FontSize="11" />
                                                     <TextBlock Text="{Binding Privacy.MicApps}" Style="{StaticResource IslandTitle}" FontSize="12" MaxWidth="200" />
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>
                                         <Border Style="{StaticResource Card}" Margin="5,0,0,0" Padding="10,8">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="&#xE722;" Style="{StaticResource Glyph}" Foreground="#30D158" />
+                                                <TextBlock Text="&#xE722;" Style="{StaticResource Glyph}" Foreground="{DynamicResource StatusGreen}" />
                                                 <StackPanel Margin="8,0,0,0">
-                                                    <TextBlock Text="Kamera" Style="{StaticResource IslandSub}" FontSize="11" />
+                                                    <TextBlock Text="{v:T 'Kamera'}" Style="{StaticResource IslandSub}" FontSize="11" />
                                                     <TextBlock Text="{Binding Privacy.CamApps}" Style="{StaticResource IslandTitle}" FontSize="12" MaxWidth="200" />
                                                 </StackPanel>
                                             </StackPanel>

@@ -127,11 +127,11 @@ public partial class IslandWindow : Window
                 RadiusX = 1.5,
                 RadiusY = 1.5,
                 Margin = new Thickness(i == 0 ? 0 : 2, 0, 0, 0),
-                Fill = Brushes.White,
                 RenderTransformOrigin = new Point(0.5, 1),
                 RenderTransform = st,
                 VerticalAlignment = VerticalAlignment.Bottom,
             };
+            r.SetResourceReference(Shape.FillProperty, "IslandText");
             scales.Add(st);
             rects.Add(r);
             host.Children.Add(r);
@@ -224,7 +224,8 @@ public partial class IslandWindow : Window
         var st = Settings;
         RootScale.ScaleX = RootScale.ScaleY = st.Scale;
 
-        var bg = ImageHelper.ParseColor(st.BackgroundColor, Colors.Black);
+        Theme.Apply(st);
+        var bg = Theme.Background;
         bg.A = (byte)Math.Clamp(st.BackgroundOpacity * 255, 100, 255);
         var bgBrush = new SolidColorBrush(bg);
         bgBrush.Freeze();
@@ -232,8 +233,6 @@ public partial class IslandWindow : Window
         GlowBorder.Background = bgBrush;
         Island.Margin = new Thickness(0, st.Style == IslandStyle.Notch ? 0 : st.TopMargin, 0, 0);
 
-        var accent = ImageHelper.ParseColor(st.AccentColor, Color.FromRgb(0x0A, 0x84, 0xFF));
-        Application.Current.Resources["AccentBrush"] = new SolidColorBrush(accent);
 
         _hoverTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(1, st.HoverDelayMs));
         ApplyRadius(IslandRadius);
@@ -501,7 +500,7 @@ public partial class IslandWindow : Window
 
     private static void ColorBars(List<Rectangle> rects, string accentHex)
     {
-        var c = ImageHelper.ParseColor(accentHex, Colors.White);
+        var c = Theme.Readable(ImageHelper.ParseColor(accentHex, Colors.White));
         var brush = new SolidColorBrush(c);
         brush.Freeze();
         foreach (var r in rects) r.Fill = brush;
@@ -527,8 +526,8 @@ public partial class IslandWindow : Window
         if (showBattery)
         {
             IdleBatteryGlyph.Text = _vm.Battery.Glyph;
-            IdleBatteryGlyph.Foreground = _vm.Battery.IsCharging ? new SolidColorBrush(Color.FromRgb(0x30, 0xD1, 0x58))
-                : _vm.Battery.Percent <= st.BatteryLowPercent ? new SolidColorBrush(Color.FromRgb(0xFF, 0x9F, 0x0A)) : Brushes.White;
+            IdleBatteryGlyph.Foreground = _vm.Battery.IsCharging ? new SolidColorBrush(Theme.Readable(Color.FromRgb(0x30, 0xD1, 0x58)))
+                : _vm.Battery.Percent <= st.BatteryLowPercent ? new SolidColorBrush(Theme.Readable(Color.FromRgb(0xFF, 0x9F, 0x0A))) : (Brush)FindResource("IslandText");
             IdleBatteryText.Text = $"{_vm.Battery.Percent}%";
         }
         bool showNet = st.IdleShowNetSpeed && st.Features.NetSpeed;
@@ -537,7 +536,7 @@ public partial class IslandWindow : Window
 
         int dismissed = _ctx.Activities.DismissedEmergencyCount;
         IdleDot.Visibility = dismissed > 0 ? Visibility.Visible : Visibility.Collapsed;
-        IdleDot.ToolTip = dismissed > 0 ? $"{dismissed} peringatan masih aktif" : null;
+        IdleDot.ToolTip = dismissed > 0 ? L.P("{0} peringatan masih aktif", dismissed) : null;
 
         // Ongoing activities hidden by "Jangan ganggu: hanya darurat" while an emergency was dismissed.
         int waiting = _ctx.Activities.All.Count(a => a.Level == ActivityLevel.Ongoing);

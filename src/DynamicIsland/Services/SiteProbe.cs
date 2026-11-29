@@ -76,8 +76,8 @@ public static class SiteProbe
             string detail = ex switch
             {
                 TaskCanceledException => "Timeout",
-                HttpRequestException { InnerException: SocketException se } => se.SocketErrorCode == SocketError.HostNotFound ? "Domain tidak ditemukan" : "Koneksi gagal",
-                HttpRequestException => "Koneksi gagal",
+                HttpRequestException { InnerException: SocketException se } => se.SocketErrorCode == SocketError.HostNotFound ? L.T("Domain tidak ditemukan") : L.T("Koneksi gagal"),
+                HttpRequestException => L.T("Koneksi gagal"),
                 _ => ex.GetType().Name,
             };
             return new Result(key, false, false, detail, notAfter, certInvalid, t.CheckSsl && url.StartsWith("https", StringComparison.OrdinalIgnoreCase));

@@ -94,9 +94,9 @@ public static class ReminderSchedule
 
     public static string RepeatLabel(RepeatMode m) => m switch
     {
-        RepeatMode.Daily => "Setiap hari",
-        RepeatMode.Weekdays => "Hari kerja",
-        RepeatMode.Weekly => "Setiap minggu",
-        _ => "Sekali",
+        RepeatMode.Daily => L.T("Setiap hari"),
+        RepeatMode.Weekdays => L.T("Hari kerja"),
+        RepeatMode.Weekly => L.T("Setiap minggu"),
+        _ => L.T("Sekali"),
     };
 }
